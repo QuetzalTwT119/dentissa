@@ -113,14 +113,7 @@
 
                 <!-- Acciones -->
                 <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
-                    {{-- 27/11/2026: en pantallas grandes (desde 1536 px) el teléfono a la vista, para
-                         aprovechar el espacio que sobraba; en menos no cabe sin apretar el menú. --}}
-                    <a href="{{ $contacto['telefono_enlace'] }}" data-telefono-encabezado
-                       aria-label="Llamar al consultorio: {{ $contacto['telefono'] }}"
-                       class="hidden min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold tabular-nums text-ink-soft transition-colors hover:text-brand-700 2xl:inline-flex">
-                        <svg class="h-4 w-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5.5A2.5 2.5 0 0 1 5.5 3h1.6a1 1 0 0 1 .95.68l1.2 3.6a1 1 0 0 1-.5 1.2l-1.8.9a11 11 0 0 0 5.6 5.6l.9-1.8a1 1 0 0 1 1.2-.5l3.6 1.2a1 1 0 0 1 .68.95v1.6A2.5 2.5 0 0 1 18.5 21h-.5C9.7 21 3 14.3 3 6v-.5z"/></svg>
-                        {{ $contacto['telefono'] }}
-                    </a>
+                    {{-- 27/11/2026: se probó el teléfono aquí en pantallas grandes y el usuario pidió quitarlo. --}}
                     <a href="{{ $urlPortal }}" class="hidden min-h-11 items-center rounded-full px-4 text-sm font-semibold text-ink-soft transition-colors hover:text-brand-700 sm:inline-flex">{{ $textoPortal }}</a>
 
                     <a href="{{ route('citas.publica.create') }}" class="btn-brand !hidden sm:!inline-flex">
