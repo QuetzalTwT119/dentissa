@@ -82,8 +82,8 @@ class ServicioController extends Controller
 
         $sinTratamientos = $servicio->tratamientos()->doesntExist();
 
-        return Redirect::route('admin.servicios.index')->with('success', "Servicio «{$servicio->nombre}» creado."
-            .($sinTratamientos ? ' Sin tratamientos, la portada lo muestra como "Agenda por teléfono".' : ''));
+        return Redirect::route('admin.servicios.index')->with('success', "Especialidad «{$servicio->nombre}» creada."
+            .($sinTratamientos ? ' Sin tratamientos, la portada la muestra como "Agenda por teléfono".' : ''));
     }
 
     public function edit(Servicio $servicio): View
@@ -134,14 +134,14 @@ class ServicioController extends Controller
             $this->sincronizarTratamientos($request, $servicio, $auditoria);
         }
 
-        return Redirect::route('admin.servicios.index')->with('success', "Servicio «{$servicio->nombre}» guardado.");
+        return Redirect::route('admin.servicios.index')->with('success', "Especialidad «{$servicio->nombre}» guardada.");
     }
 
     public function syncTratamientos(Request $request, Servicio $servicio, AuditoriaService $auditoria): RedirectResponse
     {
         $this->sincronizarTratamientos($request, $servicio, $auditoria);
 
-        return Redirect::route('admin.servicios.edit', $servicio)->with('success', 'Tratamientos del servicio guardados.');
+        return Redirect::route('admin.servicios.edit', $servicio)->with('success', 'Tratamientos de la especialidad guardados.');
     }
 
     private function sincronizarTratamientos(Request $request, Servicio $servicio, AuditoriaService $auditoria): void
@@ -214,7 +214,7 @@ class ServicioController extends Controller
 
         if ($tieneCitasActivas) {
             return Redirect::route('admin.servicios.index')
-                ->with('error', 'No se puede eliminar el servicio: tiene citas activas asociadas.');
+                ->with('error', 'No se puede eliminar la especialidad: tiene citas activas asociadas.');
         }
 
         $auditoria->registrarCambio(
@@ -226,7 +226,7 @@ class ServicioController extends Controller
             eliminado: true,
         );
 
-        return Redirect::route('admin.servicios.index')->with('success', "Servicio «{$servicio->nombre}» eliminado.");
+        return Redirect::route('admin.servicios.index')->with('success', "Especialidad «{$servicio->nombre}» eliminada.");
     }
 
     /**

@@ -70,14 +70,14 @@
                     <div class="rounded-xl bg-white p-4 sm:p-5 border border-line/70 space-y-4 lg:space-y-3 lg:p-4">
                         <span class="text-xs font-semibold uppercase tracking-label text-brand-600 flex items-center gap-1.5">
                             <span class="flex h-5 w-5 items-center justify-center rounded-full bg-brand-100 text-caption font-semibold text-brand-700">2</span>
-                            Servicio y Procedimiento
+                            Especialidad y tratamiento
                         </span>
 
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div>
-                                <x-input-label :required="true" for="id_servicio" value="Servicio" />
+                                <x-input-label :required="true" for="id_servicio" value="Especialidad" />
                                 <x-select id="id_servicio" name="id_servicio" required x-model="idServicio" x-on:change="idTratamiento = ''" class="mt-1.5">
-                                    <option value="">Selecciona un servicio</option>
+                                    <option value="">Selecciona una especialidad</option>
                                     @foreach ($servicios as $servicio)
                                         <option value="{{ $servicio->id }}">{{ $servicio->nombre }}</option>
                                     @endforeach
@@ -97,7 +97,7 @@
                                     <x-input-error :messages="$errors->get('id_tratamiento')" class="mt-2" />
                                     {{-- 25/11/2026: una especialidad sin tratamientos dejaba la lista vacía sin explicar por qué. --}}
                                     <p x-show="servicioSeleccionado.tratamientos.length === 0" x-cloak class="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800" data-sin-tratamientos>
-                                        Esta especialidad todavía no tiene tratamientos publicados, así que no se puede agendar en línea. Agrégalos en Catálogo → Servicios, o elige otra especialidad.
+                                        Esta especialidad todavía no tiene tratamientos publicados, así que no se puede agendar en línea. Agrégalos en Catálogo → Especialidades, o elige otra especialidad.
                                     </p>
                                 </div>
                             </template>

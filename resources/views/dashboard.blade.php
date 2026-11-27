@@ -107,7 +107,7 @@
                         <div class="min-w-0">
                             <p class="eyebrow">{{ $puede('configuracion') ? 'Panel de administración' : 'Panel de la clínica' }}</p>
                             <h1 class="mt-2 text-title-1 text-ink">{{ $saludo }}, {{ $usuario->nombre }}.</h1>
-                            <p class="mt-1 text-sm text-ink-soft">{{ $fechaHoy }} · Gestiona la agenda, pacientes y contenido de la clínica desde un solo lugar.</p>
+                            <p class="mt-1 text-sm text-ink-soft">{{ $fechaHoy }} · {{ $puede('configuracion') ? 'Gestiona la agenda, pacientes y contenido de la clínica desde un solo lugar.' : 'Atiende la agenda y los pacientes del consultorio desde un solo lugar.' }}</p>
                         </div>
                     </div>
 

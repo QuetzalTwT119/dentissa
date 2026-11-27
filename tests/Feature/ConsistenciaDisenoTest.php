@@ -117,7 +117,7 @@ class ConsistenciaDisenoTest extends TestCase
             ->get(route('admin.servicios.index'))
             ->assertOk()
             ->assertSee('data-dialogo-confirmar', false)
-            ->assertSee('data-confirmar-titulo="¿Eliminar el servicio «Odontología General»?"', false)
+            ->assertSee('data-confirmar-titulo="¿Eliminar la especialidad «Odontología General»?"', false)
             ->assertSee('data-confirmar-boton="Sí, eliminar"', false);
     }
 
@@ -130,7 +130,7 @@ class ConsistenciaDisenoTest extends TestCase
             $this->actingAs($admin)->get(route($ruta))->assertOk()->assertSee('data-confirmar-boton="Sí, crear"', false);
         }
         $this->actingAs($admin)->get(route('admin.servicios.edit', $servicio))->assertOk()
-            ->assertSee('data-confirmar-titulo="¿Guardar los cambios del servicio?"', false);
+            ->assertSee('data-confirmar-titulo="¿Guardar los cambios de la especialidad?"', false);
     }
 
     public function test_galeria_y_casos_se_ocultan_del_menu_sin_borrarse_y_el_vacio_abarca_la_tabla(): void

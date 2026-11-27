@@ -32,7 +32,7 @@
                             </span>
                             <span class="inline-flex items-center gap-2">
                                 <svg class="h-4 w-4 shrink-0 text-brand-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 3.75h2.1c.6 0 1.12.41 1.26.99l.77 3.08a1.3 1.3 0 0 1-.47 1.36l-1.4 1.08a14.2 14.2 0 0 0 6.23 6.23l1.08-1.4a1.3 1.3 0 0 1 1.36-.47l3.08.77c.58.14.99.66.99 1.26v2.1c0 .72-.58 1.3-1.3 1.3C10.67 20.05 3.95 13.33 3.95 5.05c0-.72.58-1.3 1.3-1.3Z" /></svg>
-                                {{ auth()->user()->telefono ?? 'Sin teléfono registrado' }}
+                                {{ \App\Support\Telefono::legible(auth()->user()->telefono, 'Sin teléfono registrado') }}
                             </span>
                         </div>
                     </div>

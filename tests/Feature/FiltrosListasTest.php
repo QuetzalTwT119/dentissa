@@ -70,7 +70,7 @@ class FiltrosListasTest extends TestCase
 
         $this->assertStringContainsString('Estética 100%', $this->ver('admin.servicios.index', ['buscar' => '%']));
         $this->assertStringNotContainsString('Ortodoncia', $this->ver('admin.servicios.index', ['buscar' => '%']));
-        $this->assertStringContainsString('No hay servicios con esos criterios', $this->ver('admin.servicios.index', ['buscar' => 'nada así']));
+        $this->assertStringContainsString('No hay especialidades con esos criterios', $this->ver('admin.servicios.index', ['buscar' => 'nada así']));
 
         // Valor inválido: se ignora y sin filtro vuelven las flechas.
         $html = $this->ver('admin.servicios.index', ['activo' => 'x']);

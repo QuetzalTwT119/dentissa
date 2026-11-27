@@ -20,14 +20,14 @@
     $esNuevo = ! $servicio->exists;
     $descripcionPredeterminada = config('dentissa.descripciones_servicios')[$servicio->nombre] ?? null;
     $asignadosActuales = collect(old('tratamiento_ids', $tratamientosAsignados->all()))->map(fn ($id) => (int) $id);
-    $textoGuardar = $esNuevo ? 'Crear servicio' : 'Guardar cambios';
+    $textoGuardar = $esNuevo ? 'Crear especialidad' : 'Guardar cambios';
 @endphp
 
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="min-w-0">
-                <h1 class="truncate text-title-2 text-ink">{{ $esNuevo ? 'Nuevo servicio' : $servicio->nombre }}</h1>
+                <h1 class="truncate text-title-2 text-ink">{{ $esNuevo ? 'Nueva especialidad' : $servicio->nombre }}</h1>
             </div>
             <div class="flex items-center gap-2.5">
                 <x-boton-cancelar href="{{ route('admin.servicios.index') }}" class="hidden sm:inline-flex" />
@@ -41,10 +41,10 @@
         <form id="form-servicio" method="POST" action="{{ $esNuevo ? route('admin.servicios.store') : route('admin.servicios.update', $servicio) }}"
               @if ($esNuevo)
                   data-confirmar="Se agregará al final del carrusel, se mostrará en la portada y se podrá agendar. Para ocultarlo, usa el interruptor de la lista."
-                  data-confirmar-titulo="¿Crear el servicio?" data-confirmar-boton="Sí, crear"
+                  data-confirmar-titulo="¿Crear la especialidad?" data-confirmar-boton="Sí, crear"
               @else
                   data-confirmar="Los cambios se aplicarán de inmediato."
-                  data-confirmar-titulo="¿Guardar los cambios del servicio?" data-confirmar-boton="Sí, guardar"
+                  data-confirmar-titulo="¿Guardar los cambios de la especialidad?" data-confirmar-boton="Sí, guardar"
               @endif
               data-confirmar-tono="normal" enctype="multipart/form-data"
               x-data="{ vistaPrevia: null, nombreArchivo: '', seleccionados: {{ $asignadosActuales->count() }}, nombre: @js((string) old('nombre', $servicio->nombre)), descripcion: @js((string) old('descripcion', $servicio->descripcion)), predeterminada: @js((string) $descripcionPredeterminada) }"
@@ -58,7 +58,7 @@
             <div class="min-w-0 space-y-6">
                 {{-- Datos --}}
                 <section class="rounded-3xl border border-line bg-white p-5 shadow-soft sm:p-6" aria-labelledby="titulo-datos">
-                    <h2 id="titulo-datos" class="text-headline font-semibold text-ink">Datos del servicio</h2>
+                    <h2 id="titulo-datos" class="text-headline font-semibold text-ink">Datos de la especialidad</h2>
                     <x-form-obligatorios class="mt-0.5" />
                     {{--
                         Sin interruptor "Disponible" (22/11/2026, decisión del usuario): se cambia
@@ -68,7 +68,7 @@
                     --}}
                     @if (! $esNuevo && ! $servicio->activo)
                         <p class="mt-3 rounded-xl border border-amber-200/70 bg-amber-50/60 px-3.5 py-2.5 text-sm text-amber-900" data-aviso-no-disponible>
-                            Este servicio <strong>no está disponible</strong>: no se muestra en la portada ni se puede agendar. Actívalo en la lista de <a href="{{ route('admin.servicios.index') }}" class="font-semibold underline underline-offset-2">Servicios</a>.
+                            Esta especialidad <strong>no está disponible</strong>: no se muestra en la portada ni se puede agendar. Actívalo en la lista de <a href="{{ route('admin.servicios.index') }}" class="font-semibold underline underline-offset-2">Servicios</a>.
                         </p>
                     @endif
 
@@ -136,7 +136,7 @@
                         <img src="{{ $servicio->fotoPublica() }}" x-bind:src="vistaPrevia ?? @js($servicio->fotoPublica())" alt="Vista previa de la tarjeta del servicio" data-vista-previa-servicio
                              class="absolute inset-0 -z-20 h-full w-full object-cover">
                         <span aria-hidden="true" class="absolute inset-0 -z-10 bg-gradient-to-t from-[#2b1a20]/90 via-[#2b1a20]/35 to-[#2b1a20]/5"></span>
-                        <p class="font-serif text-title-3 font-medium leading-tight" x-text="nombre.trim() || 'Nombre del servicio'">{{ $servicio->nombre ?: 'Nombre del servicio' }}</p>
+                        <p class="font-serif text-title-3 font-medium leading-tight" x-text="nombre.trim() || 'Nombre de la especialidad'">{{ $servicio->nombre ?: 'Nombre de la especialidad' }}</p>
                         <p class="mt-1.5 line-clamp-3 text-sm text-white/85" data-vista-previa-descripcion
                            x-text="descripcion.trim() || predeterminada" x-show="descripcion.trim() || predeterminada">{{ $servicio->descripcionPublica() }}</p>
                     </div>

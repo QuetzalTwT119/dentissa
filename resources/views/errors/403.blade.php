@@ -73,6 +73,11 @@
             justify-content: center;
             margin-top: 1.5rem;
         }
+        /* 27/11/2026: «Ir al panel» se partía en dos líneas en el celular. */
+        .btn-primary,
+        .btn-secondary {
+            white-space: nowrap;
+        }
         .btn-primary {
             display: inline-flex;
             align-items: center;
@@ -121,7 +126,7 @@
         </div>
         <div><span class="code">Error 403</span></div>
         <h1>Acceso reservado</h1>
-        <p>No tienes los permisos necesarios para consultar esta sección o recurso clínico.</p>
+        <p>Tu cuenta no tiene permiso para abrir esta sección. Si la necesitas, pide acceso a quien administra el consultorio.</p>
         <div class="actions">
             <a href="{{ route('dashboard') }}" class="btn-primary">Ir al panel</a>
             <button type="button" onclick="history.back()" class="btn-secondary">Regresar</button>

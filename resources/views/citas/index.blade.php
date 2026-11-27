@@ -40,7 +40,7 @@
                  actualiza solo la zona de resultados de citas, sin recargar. --}}
             <x-admin.card class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-3">
                 <x-filtro.barra :action="route('citas.index')" :campos="['buscar', 'estado', 'fecha']" :conservar="['fecha']" resultados="[data-citas-results]">
-                    <x-filtro.buscar id="buscar_citas" etiqueta="Buscar citas por paciente, teléfono, servicio o tratamiento" placeholder="Paciente, teléfono, servicio o tratamiento" />
+                    <x-filtro.buscar id="buscar_citas" etiqueta="Buscar citas por paciente, teléfono, especialidad o tratamiento" placeholder="Paciente o teléfono…" />
                     <x-filtro.select name="estado" etiqueta="Filtrar por estado" todos="Todos los estados" :opciones="$estadoLabel" />
                 </x-filtro.barra>
                 <a href="{{ route('citas.create') }}" class="btn-brand min-h-11 shrink-0 px-5">

@@ -61,7 +61,7 @@ $rolClase = [
                                 </div>
                             </td>
                             <td class="px-6 py-4 text-ink-soft">{{ $usuario->email }}</td>
-                            <td class="px-6 py-4 text-ink-soft whitespace-nowrap">{{ $usuario->telefono ?? '—' }}</td>
+                            <td class="px-6 py-4 text-ink-soft whitespace-nowrap">{{ \App\Support\Telefono::legible($usuario->telefono) }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <x-chip class="{{ $rolClase[$usuario->rol->value] ?? 'bg-shell text-ink' }}">
                                     {{ $usuario->rol->etiqueta() }}

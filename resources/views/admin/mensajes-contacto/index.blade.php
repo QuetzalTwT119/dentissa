@@ -40,7 +40,7 @@
                             <td class="px-6 py-4 text-ink-soft whitespace-nowrap">{{ $mensaje->created_at->translatedFormat('d M Y') }}</td>
                             <td class="px-6 py-4 font-semibold text-ink whitespace-nowrap">{{ $mensaje->nombre }}</td>
                             <td class="px-6 py-4 text-ink-soft">{{ $mensaje->email }}</td>
-                            <td class="px-6 py-4 text-ink-soft whitespace-nowrap">{{ $mensaje->telefono ?? '—' }}</td>
+                            <td class="px-6 py-4 text-ink-soft whitespace-nowrap">{{ \App\Support\Telefono::legible($mensaje->telefono) }}</td>
                             <td class="max-w-xs truncate px-6 py-4 text-ink" title="{{ $mensaje->mensaje }}">{{ $mensaje->mensaje }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <x-admin.status-badge

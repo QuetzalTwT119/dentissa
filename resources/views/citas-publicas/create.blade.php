@@ -517,7 +517,7 @@
                             <p class="text-xs font-semibold uppercase tracking-label text-brand-700">Resumen de la cita</p>
                             <dl class="mt-2 divide-y divide-line/80 text-sm">
                                 <div class="flex justify-between gap-4 py-2.5">
-                                    <dt class="shrink-0 text-muted">Servicio</dt>
+                                    <dt class="shrink-0 text-muted">Especialidad</dt>
                                     <dd class="min-w-0 text-right font-semibold text-ink" :class="!servicioSeleccionado && 'font-normal text-muted'" x-text="servicioSeleccionado?.nombre ?? 'Pendiente'"></dd>
                                 </div>
                                 <div class="flex justify-between gap-4 py-2.5">
