@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use App\Http\Controllers\Api\AppAuthController;
 use Illuminate\Http\Request;
@@ -94,14 +94,97 @@ Route::prefix('iot')->middleware('app.token')->group(function () {
         return response()->json(['ok' => true]);
     });
 
-    // 5. Ionic solicita abrir la puerta principal (Servo D27)
+    // 5. Ionic solicita abrir la puerta principal (Servo MG995)
     Route::post('/puerta/abrir', function (Request $request) {
-        // Queda registrado quién la abrió.
-        Log::info('IoT: puerta abierta desde la app', ['usuario' => $request->user()->id]);
+        $codigoQr = trim((string) $request->input('codigo_qr', ''));
+
+        if ($codigoQr === '') {
+            return response()->json([
+                'ok' => false,
+                'mensaje' => 'Código QR vacío.',
+            ], 422);
+        }
+
+        $nombreAcceso = trim(($request->user()->nombre ?? 'Personal') . ' ' . ($request->user()->apellido ?? ''));
+        $tipoAcceso = 'PERSONAL';
+
+        // Validación estricta para credenciales dinámicas del personal
+        if (str_starts_with($codigoQr, 'DENTISSA-STAFF:')) {
+            $partes = explode(':', $codigoQr);
+            if (count($partes) !== 5 || ! ctype_digit($partes[1]) || ! ctype_digit($partes[3])) {
+                return response()->json([
+                    'ok' => false,
+                    'mensaje' => 'Formato de credencial QR inválido.',
+                ], 422);
+            }
+
+            $uid = (int) $partes[1];
+            $ventanaMinuto = (int) $partes[3];
+            $firmaRecibida = strtoupper($partes[4]);
+
+            // Cálculo idéntico al del frontend (entero sin signo de 32 bits en hex)
+            $hash32 = (($uid * 7919) + ($ventanaMinuto * 104729)) & 0xFFFFFFFF;
+            $firmaEsperada = str_pad(strtoupper(dechex($hash32)), 8, '0', STR_PAD_LEFT);
+
+            if (! hash_equals($firmaEsperada, $firmaRecibida)) {
+                Log::warning('IoT: firma QR inválida', ['codigo' => $codigoQr, 'escaner_uid' => $request->user()->id]);
+                return response()->json([
+                    'ok' => false,
+                    'mensaje' => 'Firma de credencial QR no válida.',
+                ], 422);
+            }
+
+            $minutoActual = intdiv(time(), 60);
+            if (abs($minutoActual - $ventanaMinuto) > 1) {
+                Log::warning('IoT: QR expirado rechazado', ['codigo' => $codigoQr, 'escaner_uid' => $request->user()->id]);
+                return response()->json([
+                    'ok' => false,
+                    'mensaje' => 'Código QR expirado. Genera uno nuevo.',
+                ], 422);
+            }
+
+            // Bloqueo anti-replay: cada QR dinámico solo puede usarse 1 vez
+            $llaveUsoUnico = "iot_qr_usado:{$uid}:{$ventanaMinuto}:{$firmaRecibida}";
+            if (! Cache::add($llaveUsoUnico, true, now()->addMinutes(3))) {
+                Log::warning('IoT: intento de reutilizar QR ya escaneado', ['codigo' => $codigoQr]);
+                return response()->json([
+                    'ok' => false,
+                    'mensaje' => 'Este código QR ya fue utilizado. Espera al siguiente código.',
+                ], 422);
+            }
+
+            $usuarioQr = \App\Models\User::find($uid);
+            if (! $usuarioQr || ! $usuarioQr->activo) {
+                return response()->json([
+                    'ok' => false,
+                    'mensaje' => 'El usuario de esta credencial no existe o está inactivo.',
+                ], 403);
+            }
+
+            $nombreAcceso = trim($usuarioQr->nombre . ' ' . ($usuarioQr->apellido ?? ''));
+        } elseif ($codigoQr !== 'MANUAL_APP') {
+            // Si en el futuro agregas QR de pacientes con cita, aquí se validan
+            return response()->json([
+                'ok' => false,
+                'mensaje' => 'Código QR no reconocido por el sistema.',
+            ], 422);
+        }
+
+        Log::info('IoT: puerta abierta', [
+            'operador_id' => $request->user()->id,
+            'acceso' => $nombreAcceso,
+            'codigo' => $codigoQr,
+        ]);
+
         Cache::put('iot_abrir_puerta', true, now()->addSeconds(15));
         Cache::put('iot_luces', ['modo' => 'MANUAL_ON', 'encendido' => true], now()->addHours(12));
 
-        return response()->json(['ok' => true]);
+        return response()->json([
+            'ok' => true,
+            'nombre' => $nombreAcceso,
+            'tipo' => $tipoAcceso,
+            'mensaje' => "Puerta abierta para {$nombreAcceso}",
+        ]);
     });
 
     // 6. Estadísticas en vacío mientras estamos en fase de pruebas de hardware
