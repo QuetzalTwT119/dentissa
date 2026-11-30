@@ -198,10 +198,15 @@ Route::prefix('iot')->middleware('app.token')->group(function () {
     });
 });
 
-Route::middleware('auth:sanctum')->post('/iot/seed-historico', function () {
+Route::post('/iot/seed-historico', function (\Illuminate\Http\Request $request) {
+    if ($request->header('X-Seed-Key') !== 'dentissa-seed-2026') {
+        return response()->json(['ok' => false, 'error' => 'Clave inválida'], 401);
+    }
+
     try {
         \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
         (new \Database\Seeders\IotHistoricoSeeder())->run();
+
         return response()->json([
             'ok' => true,
             'aperturas' => \App\Models\IotAperturaPuerta::count(),
