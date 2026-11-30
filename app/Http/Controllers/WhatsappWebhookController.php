@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cita;
+use App\Services\PaseCitaService;
 use App\Services\RespuestaRecordatorioService;
 use App\Services\WhatsappService;
 use Illuminate\Http\JsonResponse;
@@ -144,7 +145,7 @@ class WhatsappWebhookController extends Controller
         $fecha = $cita->fecha_hora->copy()->locale('es')->translatedFormat('l j \d\e F, H:i');
 
         return match ($resultado) {
-            RespuestaRecordatorioService::CONFIRMAR => "¡Gracias! Registramos que asistirás a tu cita del {$fecha}. Te esperamos.",
+            RespuestaRecordatorioService::CONFIRMAR => "¡Gracias! Registramos que asistirás a tu cita del {$fecha}. Te esperamos. Este es tu pase con código QR para entrar: ".app(PaseCitaService::class)->url($cita),
             RespuestaRecordatorioService::CANCELAR => "Tu cita del {$fecha} fue cancelada. Gracias por avisarnos. Cuando quieras volver, agenda aquí: ".route('citas.publica.create'),
             RespuestaRecordatorioService::REAGENDAR => 'Liberamos tu horario. Elige el nuevo día y hora aquí (tu tratamiento y tus datos ya están listos): '.RespuestaRecordatorioService::enlaceReagendar($cita),
             default => $cita->citaNueva

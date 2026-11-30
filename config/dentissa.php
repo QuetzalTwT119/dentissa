@@ -215,6 +215,9 @@ return [
         'phone_number_id' => env('DENTISSA_WHATSAPP_PHONE_ID'),
         'access_token' => env('DENTISSA_WHATSAPP_TOKEN'),
         'api_version' => env('DENTISSA_WHATSAPP_API_VERSION', 'v25.0'),
+        // Plantilla con imagen del pase de entrada (QR). Vacía = no se envía por
+        // WhatsApp; llenarla solo cuando Meta la haya aprobado.
+        'plantilla_pase' => env('DENTISSA_WHATSAPP_PLANTILLA_PASE') ?: null,
         'plantilla_idioma' => env('DENTISSA_WHATSAPP_IDIOMA', 'es_MX'),
         // Webhook de respuestas (botones del recordatorio). El secreto de la
         // app firma cada aviso de Meta; el token de verificación lo eliges tú

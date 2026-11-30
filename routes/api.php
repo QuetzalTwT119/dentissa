@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AppAuthController;
+use App\Services\PaseCitaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -162,8 +163,42 @@ Route::prefix('iot')->middleware('app.token')->group(function () {
             }
 
             $nombreAcceso = trim($usuarioQr->nombre . ' ' . ($usuarioQr->apellido ?? ''));
+        } elseif (str_starts_with($codigoQr, PaseCitaService::PREFIJO)) {
+            // Pase del paciente: lo valida el servidor con su firma secreta.
+            ['cita' => $cita, 'error' => $error] = app(PaseCitaService::class)->validar($codigoQr);
+
+            if (! $cita) {
+                Log::warning('IoT: pase de paciente rechazado', ['motivo' => $error, 'escaner_uid' => $request->user()->id]);
+
+                return response()->json(['ok' => false, 'mensaje' => $error], 422);
+            }
+
+            // La cámara lee el mismo código varias veces por segundo.
+            if (! Cache::add("iot_pase_leido:{$cita->id}", true, now()->addSeconds(10))) {
+                return response()->json(['ok' => false, 'mensaje' => 'Este pase se acaba de leer. Espera unos segundos.'], 422);
+            }
+
+            $nombreAcceso = trim($cita->paciente->nombre.' '.($cita->paciente->apellido ?? ''));
+            $tipoAcceso = 'PACIENTE';
+
+            // Nunca se guarda ni se registra la firma: con ella se abre la puerta.
+            $codigoQr = PaseCitaService::PREFIJO.$cita->id;
+            \App\Models\IotAperturaPuerta::create([
+                'origen' => 'QR_PACIENTE',
+                'codigo_qr' => $codigoQr,
+                'nombre_mostrar' => mb_substr($nombreAcceso, 0, 120),
+                'abierta_at' => now(),
+            ]);
+            \App\Models\IotAuditoriaStaff::create([
+                'usuario_nombre' => mb_substr($nombreAcceso, 0, 120),
+                'rol_etiqueta' => 'Paciente',
+                'categoria' => 'QR_PACIENTE',
+                'origen' => 'AUTOMATICO',
+                'dispositivo' => 'Puerta principal',
+                'accion' => "Entrada con el pase de la cita {$cita->id}",
+                'created_at' => now(),
+            ]);
         } elseif ($codigoQr !== 'MANUAL_APP') {
-            // Si en el futuro agregas QR de pacientes con cita, aquí se validan
             return response()->json([
                 'ok' => false,
                 'mensaje' => 'Código QR no reconocido por el sistema.',

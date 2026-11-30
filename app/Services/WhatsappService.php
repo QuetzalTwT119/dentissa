@@ -29,7 +29,7 @@ class WhatsappService
      * plantilla, en el mismo orden en que se aprobaron en Meta. Meta devuelve
      * ese payload al webhook cuando el paciente pulsa el botón.
      */
-    public function enviarPlantilla(string $telefono, string $plantilla, array $parametros = [], array $botones = []): bool
+    public function enviarPlantilla(string $telefono, string $plantilla, array $parametros = [], array $botones = [], ?string $imagen = null): bool
     {
         if (! $this->configurado()) {
             Log::info('WhatsApp sin configurar — mensaje no enviado (revisa DENTISSA_WHATSAPP_PHONE_ID / _TOKEN)', [
@@ -62,7 +62,7 @@ class WhatsappService
                     'template' => [
                         'name' => $plantilla,
                         'language' => ['code' => config('dentissa.whatsapp.plantilla_idioma')],
-                        'components' => $this->componentes($parametros, $botones),
+                        'components' => $this->componentes($parametros, $botones, $imagen),
                     ],
                 ]);
         } catch (ConnectionException $e) {
@@ -133,9 +133,17 @@ class WhatsappService
         return strlen($ultimos($a)) === 10 && $ultimos($a) === $ultimos($b);
     }
 
-    private function componentes(array $parametros, array $botones): array
+    private function componentes(array $parametros, array $botones, ?string $imagen = null): array
     {
         $componentes = [];
+
+        // Imagen del encabezado: Meta la descarga de esta URL pública (HTTPS).
+        if ($imagen !== null) {
+            $componentes[] = [
+                'type' => 'header',
+                'parameters' => [['type' => 'image', 'image' => ['link' => $imagen]]],
+            ];
+        }
 
         if ($parametros !== []) {
             $componentes[] = [

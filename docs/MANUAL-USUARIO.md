@@ -597,6 +597,17 @@ paciente escribe (texto, audio o imagen), recibe una respuesta automática con e
 del consultorio y el enlace para agendar. Esta respuesta se envía como máximo una vez cada
 12 horas por número, y el sistema no almacena el contenido del mensaje recibido.
 
+### Código QR para entrar al consultorio
+
+1. Al agendar en línea, el paciente pulsa **Ver mi código QR de entrada**.
+2. También lo recibe por correo y, con la plantilla de WhatsApp activada, por
+   WhatsApp. Si cambia su cita, recibe un código nuevo y el anterior no sirve.
+3. El día de la cita lo muestra en la puerta. Abre desde 30 minutos antes.
+4. El personal lo lee en la app: **Acceso → Escanear → Activar cámara**.
+
+Si el código no abre, la app dice el motivo (muy temprano, cita cancelada o
+terminada, código no válido) y el personal puede abrir desde **Sala → Puerta**.
+
 ## 8. Agenda interna
 
 La agenda se encuentra en `/citas`. A la derecha del título, el selector **Lista |

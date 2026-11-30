@@ -92,6 +92,20 @@ correo, que trae los mismos tres botones como enlaces.
 Cuando el paciente pulsa un botón, Meta avisa al webhook de Dentissa (sección
 4.1), que cambia la cita y le contesta por WhatsApp.
 
+### Plantilla del pase de entrada (QR)
+
+Nombre `cita_pase`, idioma `es_MX`, categoría **Utilidad**, encabezado de tipo
+**Imagen** (Meta pide una de muestra: usa un QR inventado, nunca uno real) y
+este cuerpo, con las variables nombre y fecha:
+
+```
+Hola {{1}}, este es tu código QR para entrar al consultorio en tu cita del {{2}}. Muéstralo en la puerta. Es personal, no lo compartas.
+```
+
+Cuando Meta la apruebe, pon `DENTISSA_WHATSAPP_PLANTILLA_PASE=cita_pase` en
+Railway. `APP_URL` debe ser la dirección pública con HTTPS: Meta descarga de ahí
+la imagen. Es un mensaje de plantilla adicional y Meta puede cobrarlo.
+
 ## 4.1 Webhook de respuestas (botones del recordatorio)
 
 **Analogía:** la plantilla es el altavoz; el webhook es el buzón donde Meta

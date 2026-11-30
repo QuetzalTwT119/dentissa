@@ -17,13 +17,15 @@ use Throwable;
  * primero (plantilla aprobada), cae a correo si no hay teléfono, WhatsApp no
  * está configurado o Meta rechaza el envío, y deja un registro auditable en
  * `notificaciones` sin importar qué canal terminó usándose (o si ninguno).
+ * Si la cita sigue en pie, su pase de entrada (QR) sale por los DOS canales:
+ * el correo se manda aunque WhatsApp haya funcionado (30/11/2026).
  *
  * Nunca lanza — un problema de notificación no debe tumbar el flujo de
  * agendar/confirmar/cancelar/reagendar una cita.
  */
 class NotificacionService
 {
-    public function __construct(private WhatsappService $whatsapp) {}
+    public function __construct(private WhatsappService $whatsapp, private PaseCitaService $pases) {}
 
     public function citaAgendada(Cita $cita): void
     {
@@ -164,29 +166,56 @@ class NotificacionService
             return;
         }
 
-        $tipoUsado = null;
+        $enviados = [];
+        $conPase = $this->pases->vigente($cita);
 
         if ($paciente->telefono && $this->whatsapp->enviarPlantilla($paciente->telefono, $plantilla, $parametrosPlantilla)) {
-            $tipoUsado = TipoNotificacion::Whatsapp;
-        } elseif ($paciente->email) {
+            $enviados[] = TipoNotificacion::Whatsapp;
+        }
+
+        if ($conPase) {
+            $this->pasePorWhatsapp($cita);
+        }
+
+        if ($paciente->email && ($conPase || $enviados === [])) {
             try {
-                Mail::to($paciente->email)->send(new CitaNotificacion($titulo, $mensaje));
-                $tipoUsado = TipoNotificacion::Email;
+                Mail::to($paciente->email)->send(new CitaNotificacion($titulo, $mensaje, $conPase ? $cita : null));
+                $enviados[] = TipoNotificacion::Email;
             } catch (Throwable $e) {
-                Log::warning('No se pudo enviar el correo de respaldo de la cita', [
+                Log::warning('No se pudo enviar el correo de la cita', [
                     'id_cita' => $cita->id,
                     'error' => $e->getMessage(),
                 ]);
             }
         }
 
-        Notificacion::create([
-            'id_paciente' => $paciente->id,
-            'id_cita' => $cita->id,
-            'tipo' => $tipoUsado,
-            'canal' => $canal,
-            'titulo' => $titulo,
-            'mensaje' => $mensaje,
-        ]);
+        foreach ($enviados ?: [null] as $tipo) {
+            Notificacion::create([
+                'id_paciente' => $paciente->id,
+                'id_cita' => $cita->id,
+                'tipo' => $tipo,
+                'canal' => $canal,
+                'titulo' => $titulo,
+                'mensaje' => $mensaje,
+            ]);
+        }
+    }
+
+    /**
+     * Mensaje aparte con la imagen del QR. Usa su propia plantilla de Meta;
+     * mientras no esté aprobada y configurada, no se intenta.
+     */
+    private function pasePorWhatsapp(Cita $cita): void
+    {
+        $plantilla = config('dentissa.whatsapp.plantilla_pase');
+
+        if ($plantilla && $cita->paciente->telefono) {
+            $this->whatsapp->enviarPlantilla(
+                $cita->paciente->telefono,
+                $plantilla,
+                [$cita->paciente->nombre, $this->formatearFecha($cita)],
+                imagen: $this->pases->urlImagen($cita),
+            );
+        }
     }
 }
