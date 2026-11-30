@@ -74,7 +74,12 @@ class ApiMovilProtegidaTest extends TestCase
 
         $app = ['Authorization' => 'Bearer '.$token];
         $this->getJson('/api/iot/estado', $app)->assertOk()->assertJsonCount(6, 'asientos');
-        $this->postJson('/api/iot/puerta/abrir', [], $app)->assertOk();
+        // Desde el 29/11/2026 no basta el token: un código vacío o desconocido no abre.
+        $this->postJson('/api/iot/puerta/abrir', [], $app)->assertStatus(422);
+        $this->postJson('/api/iot/puerta/abrir', ['codigo_qr' => 'DESCONOCIDO'], $app)->assertStatus(422);
+        $this->assertFalse(Cache::has('iot_abrir_puerta'), 'La puerta no se pidió abrir');
+        // Botón «Puerta» de la app.
+        $this->postJson('/api/iot/puerta/abrir', ['codigo_qr' => 'MANUAL_APP'], $app)->assertOk();
 
         // El ESP32 recoge la orden con su clave (una sola vez).
         $esp32 = ['X-Dispositivo-Clave' => self::CLAVE];

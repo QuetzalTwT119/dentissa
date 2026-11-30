@@ -3,7 +3,7 @@
         <x-admin.header
             badge="Centro de actividad"
             title="Notificaciones"
-            subtitle="Avisos internos de citas para el equipo de la clínica."
+            :subtitle="$haySistema ? 'Lo que pasó en las citas y en el sistema.' : 'Lo que pasó en las citas.'"
         >
             <x-slot:actions>
                 <div class="flex flex-wrap items-center gap-2.5">
@@ -15,7 +15,7 @@
                     </button>
 
                     @if ($noLeidas > 0)
-                        <form method="POST" action="{{ route('notificaciones.leidas') }}" data-confirmar="Todas las notificaciones pendientes pasarán a leídas." data-confirmar-titulo="¿Marcar todas como leídas?" data-confirmar-boton="Sí, marcar todas" data-confirmar-tono="normal">
+                        <form method="POST" action="{{ route('notificaciones.leidas') }}" data-confirmar="Todas quedarán como leídas. Lo que está por atender sigue ahí." data-confirmar-titulo="¿Marcar todas como leídas?" data-confirmar-boton="Sí, marcar todas" data-confirmar-tono="normal">
                             @csrf
                             @method('PATCH')
                             <x-primary-button>Marcar todas como leídas</x-primary-button>
@@ -29,137 +29,55 @@
     <div class="panel-pagina py-8 sm:py-10">
         <div class="panel-contenido mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <section class="grid gap-4 sm:grid-cols-3" aria-label="Resumen de notificaciones">
-                <article class="rounded-3xl border border-line bg-white p-5 shadow-soft">
-                    <p class="text-xs font-semibold uppercase tracking-label text-muted">Total de avisos</p>
-                    <p class="mt-2 font-serif text-3xl font-medium text-ink">{{ $total }}</p>
-                </article>
-                <article class="rounded-3xl border border-brand-200/70 bg-white p-5 shadow-soft">
-                    <p class="text-xs font-semibold uppercase tracking-label text-brand-700">Pendientes</p>
-                    <p class="mt-2 font-serif text-3xl font-medium text-brand-600">{{ $noLeidas }}</p>
-                </article>
-                <article class="rounded-3xl border border-line bg-white p-5 shadow-soft">
-                    <p class="text-xs font-semibold uppercase tracking-label text-muted">Leídas</p>
-                    <p class="mt-2 font-serif text-3xl font-medium text-ink-soft">{{ $leidas }}</p>
-                </article>
-            </section>
-
             {{--
-                22/11/2026: el filtro es el global (menú, como en las demás listas);
-                antes eran pestañas Todas / Pendientes / Leídas. Las cifras siguen
-                en las tarjetas de arriba y dentro del menú.
+                Bandeja (30/11/2026, elegida por el usuario en prototipos): fichas en vez
+                de las tarjetas de cifras y del menú. "Por atender" = pide acción y
+                significa lo mismo que en la campana; "Sin leer" = no se ha abierto.
             --}}
-            <x-pagination-summary :items="$notificaciones" label="notificaciones" :integrated="false">
-                <x-slot:filtros>
-                    <x-filtro.barra :action="route('notificaciones.index')" :campos="['estado']">
-                        <x-filtro.select name="estado" etiqueta="Filtrar notificaciones" :todos="'Todas ('.$total.')'"
-                                         :opciones="['pendientes' => 'Pendientes ('.$noLeidas.')', 'leidas' => 'Leídas ('.$leidas.')']" />
-                    </x-filtro.barra>
-                </x-slot:filtros>
-            </x-pagination-summary>
+            @php
+                $fichas = ['todas' => ['Todas', 0], 'por_atender' => ['Por atender', $porAtender], 'pendientes' => ['Sin leer', $noLeidas], 'citas' => ['Citas', 0]];
+                if ($haySistema) {
+                    $fichas['sistema'] = ['Sistema', 0];
+                }
+                $vacio = ['por_atender' => 'No hay nada por atender', 'pendientes' => 'No tienes avisos sin leer'][$estadoActual] ?? 'No hay avisos con este filtro';
+            @endphp
+            <nav aria-label="Filtrar notificaciones" class="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:px-0" data-bandeja-filtros>
+                @foreach ($fichas as $valor => [$texto, $cuenta])
+                    <a href="{{ route('notificaciones.index', array_filter(['estado' => $valor === 'todas' ? null : $valor, 'per_page' => request('per_page')])) }}"
+                       @if ($estadoActual === $valor) aria-current="page" @endif
+                       @class([
+                           'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400',
+                           'border-ink bg-ink text-white' => $estadoActual === $valor,
+                           'border-line bg-white text-ink-soft hover:border-peach-300 hover:text-ink' => $estadoActual !== $valor,
+                       ])>
+                        {{ $texto }}
+                        @if ($cuenta)
+                            <span class="rounded-full bg-brand-100 px-2 py-0.5 text-xs text-brand-800">{{ $cuenta }}</span>
+                        @endif
+                    </a>
+                @endforeach
+            </nav>
 
             <section class="lista-panel space-y-6" aria-label="Lista de notificaciones" aria-live="polite">
-                @if ($notificaciones->isNotEmpty())
-                    @foreach ($gruposNotificaciones as $fecha => $grupo)
-                        <div class="space-y-3">
-                            <div class="flex items-center gap-3 px-1">
-                                <h3 class="text-xs font-semibold uppercase tracking-label text-muted">{{ $fecha }}</h3>
-                                <span class="h-px flex-1 bg-line"></span>
-                            </div>
-                            @foreach ($grupo as $notificacion)
-                    @php($pendiente = is_null($notificacion->leida_en))
-                    @php($prioritaria = $notificacion->esPrioritaria())
-                    <article class="relative overflow-hidden rounded-2xl border bg-white shadow-soft transition {{ $pendiente ? ($prioritaria ? 'border-rose-300' : 'border-peach-300') : 'border-line' }}">
-                        @if ($pendiente)
-                            <span class="absolute inset-y-0 left-0 w-1.5 bg-brand-600" aria-hidden="true"></span>
-                        @endif
-
-                        <div class="flex flex-col gap-4 p-5 pl-6 sm:flex-row sm:items-center sm:justify-between">
-                            <div class="flex min-w-0 items-start gap-3.5">
-                                <span @class([
-                                    'mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
-                                    'bg-rose-50 text-brand-600 border border-rose-200/50' => $pendiente,
-                                    'bg-cream text-muted border border-line' => ! $pendiente,
-                                ]) aria-hidden="true">
-                                    <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082A23.85 23.85 0 0 0 20.31 15.77 8.97 8.97 0 0 1 18 9.75V9a6 6 0 1 0-12 0v.75a8.97 8.97 0 0 1-2.31 6.02 23.85 23.85 0 0 0 5.453 1.312m5.714 0a24.25 24.25 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
-                                    </svg>
-                                </span>
-
-                                <div class="min-w-0">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <h3 class="font-semibold text-ink">{{ $notificacion->titulo }}</h3>
-                                        <span @class([
-                                            'rounded-full px-2.5 py-0.5 text-caption font-semibold uppercase tracking-label border',
-                                            'border-rose-200 bg-rose-50 text-rose-700' => $prioritaria,
-                                            'border-amber-200 bg-amber-50 text-amber-700' => $notificacion->evento === 'reagendada',
-                                            'border-sage-100 bg-sage-50 text-sage-700' => in_array($notificacion->evento, ['confirmada', 'completada', 'asistencia_confirmada'], true),
-                                            'border-brand-200/60 bg-brand-50 text-brand-700' => ! $prioritaria && ! in_array($notificacion->evento, ['reagendada', 'confirmada', 'completada', 'asistencia_confirmada'], true),
-                                        ])>{{ $notificacion->etiquetaEvento() }}</span>
-                                        <span @class([
-                                            'rounded-full px-2.5 py-0.5 text-caption font-semibold uppercase tracking-label',
-                                            'bg-rose-50 text-brand-700 border border-rose-200/60' => $pendiente,
-                                            'bg-stone-100 text-muted border border-stone-200/60' => ! $pendiente,
-                                        ])>{{ $pendiente ? 'Pendiente' : 'Leída' }}</span>
-                                    </div>
-                                    <p class="mt-1 text-callout text-ink-soft">{{ $notificacion->mensaje }}</p>
-                                    <time class="mt-2 block text-xs text-muted" datetime="{{ $notificacion->created_at->toIso8601String() }}" title="{{ $notificacion->created_at->translatedFormat('l d F Y, H:i') }}">
-                                        {{ $notificacion->created_at->diffForHumans() }} · {{ $notificacion->created_at->translatedFormat('d M Y, H:i') }}
-                                    </time>
-                                </div>
-                            </div>
-
-                            <div class="flex shrink-0 flex-wrap items-center gap-2 pl-[3.25rem] sm:pl-0">
-                                {{-- 25/11/2026: la acción depende del aviso (antes decía "Ver cita" en todos). --}}
-                                @if ($notificacion->accionLlevaAOtraPantalla())
-                                    <a href="{{ $notificacion->accionPrincipal()[1] }}" class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold uppercase tracking-label text-brand-600 transition hover:bg-brand-50 focus:outline-none focus:ring-2 focus:ring-brand-400">
-                                        {{ $notificacion->accionPrincipal()[0] }}
-                                        <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                            <path fill-rule="evenodd" d="M5 10a.75.75 0 0 1 .75-.75h7.69L10.22 6.03a.75.75 0 1 1 1.06-1.06l4.5 4.5a.75.75 0 0 1 0 1.06l-4.5 4.5a.75.75 0 1 1-1.06-1.06l3.22-3.22H5.75A.75.75 0 0 1 5 10Z" clip-rule="evenodd" />
-                                        </svg>
-                                    </a>
-                                @endif
-
-                                @if ($pendiente)
-                                    <form method="POST" action="{{ route('notificaciones.leida', $notificacion) }}" data-confirmar="Puedes regresarla a pendiente cuando quieras." data-confirmar-titulo="¿Marcar como leída?" data-confirmar-boton="Sí, leída" data-confirmar-tono="normal">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button class="rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink transition hover:bg-cream hover:border-peach-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">Marcar leída</button>
-                                    </form>
-                                @else
-                                    <form method="POST" action="{{ route('notificaciones.pendiente', $notificacion) }}" data-confirmar="Volverá a aparecer como pendiente." data-confirmar-titulo="¿Marcar como pendiente?" data-confirmar-boton="Sí, pendiente" data-confirmar-tono="normal">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button class="rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink-soft transition hover:bg-cream hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">Marcar pendiente</button>
-                                    </form>
-                                @endif
-                            </div>
+                @forelse ($gruposNotificaciones as $nombreGrupo => $grupo)
+                    <div class="space-y-3" data-bandeja-grupo="{{ $nombreGrupo }}">
+                        <div class="flex items-center gap-3 px-1">
+                            <h2 class="font-sans text-xs font-semibold uppercase tracking-label {{ $nombreGrupo === 'Por atender' ? 'text-amber-800' : 'text-muted' }}">{{ $nombreGrupo }}</h2>
+                            <span class="h-px flex-1 bg-line"></span>
                         </div>
-                    </article>
+                        <div class="divide-y divide-line/70 overflow-hidden rounded-3xl border bg-white shadow-soft {{ $nombreGrupo === 'Por atender' ? 'border-amber-200' : 'border-line' }}">
+                            @foreach ($grupo as $notificacion)
+                                @include('notificaciones.partials.aviso-bandeja')
                             @endforeach
                         </div>
-                    @endforeach
-                @else
-                    <div class="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center shadow-soft">
-                        <span class="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 border border-brand-200/50" aria-hidden="true">
-                            <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082A23.85 23.85 0 0 0 20.31 15.77 8.97 8.97 0 0 1 18 9.75V9a6 6 0 1 0-12 0v.75a8.97 8.97 0 0 1-2.31 6.02 23.85 23.85 0 0 0 5.453 1.312m5.714 0a24.25 24.25 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
-                            </svg>
-                        </span>
-                        @if ($total === 0)
-                            <h3 class="mt-4 font-semibold text-ink">Todo está al día</h3>
-                            <p class="mt-1 text-sm text-muted">Cuando haya cambios importantes en citas, los avisos aparecerán aquí.</p>
-                        @elseif ($estadoActual === 'pendientes')
-                            <h3 class="mt-4 font-semibold text-ink">No tienes avisos pendientes</h3>
-                            <p class="mt-1 text-sm text-muted">Las notificaciones nuevas aparecerán aquí en tiempo real.</p>
-                            <a href="{{ route('notificaciones.index', ['estado' => 'todas']) }}" class="mt-4 inline-flex rounded-xl px-4 py-2 text-xs font-semibold uppercase tracking-label text-brand-600 hover:bg-brand-50 transition">Ver todas</a>
-                        @else
-                            <h3 class="mt-4 font-semibold text-ink">No hay avisos leídos</h3>
-                            <p class="mt-1 text-sm text-muted">Los avisos que marques como leídos se mostrarán en esta sección.</p>
-                            <a href="{{ route('notificaciones.index', ['estado' => 'todas']) }}" class="mt-4 inline-flex rounded-xl px-4 py-2 text-xs font-semibold uppercase tracking-label text-brand-600 hover:bg-brand-50 transition">Ver todas</a>
-                        @endif
                     </div>
-                @endif
+                @empty
+                    <div class="rounded-3xl border border-sage-100 bg-sage-50 px-6 py-12 text-center">
+                        <p class="font-semibold text-ink">{{ $total === 0 ? 'Todo está al día' : $vacio }}</p>
+                        <p class="mt-1 text-sm text-ink-soft">Los avisos nuevos aparecerán aquí.</p>
+                    </div>
+                @endforelse
+                <x-pagination-summary :items="$notificaciones" label="notificaciones" :integrated="false" />
                 <x-pagination-summary :items="$notificaciones" label="notificaciones" :integrated="false" posicion="abajo" />
             </section>
         </div>

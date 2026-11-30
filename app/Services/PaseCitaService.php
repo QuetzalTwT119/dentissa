@@ -42,12 +42,6 @@ class PaseCitaService
         return (new Writer(new GDLibRenderer(480, 4)))->writeString($this->codigo($cita));
     }
 
-    /** Página con el QR. El enlace firmado es la llave del paciente. */
-    public function url(Cita $cita): string
-    {
-        return $this->urlFirmada('citas.pase.show', $cita);
-    }
-
     /** Imagen del QR: Meta la descarga para ponerla en el mensaje. */
     public function urlImagen(Cita $cita): string
     {

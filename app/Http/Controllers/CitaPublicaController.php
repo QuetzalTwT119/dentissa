@@ -11,7 +11,6 @@ use App\Services\RespuestaRecordatorioService;
 use App\Models\NotificacionSistema;
 use App\Services\CrearCitaService;
 use App\Services\NotificacionService;
-use App\Services\PaseCitaService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -182,7 +181,7 @@ class CitaPublicaController extends Controller
                 'precio' => $cita->tratamiento?->precioFormateado(),
                 'fecha' => $fechaHora->translatedFormat('l j \d\e F \d\e Y'),
                 'hora' => $fechaHora->format('H:i'),
-                'pase' => app(PaseCitaService::class)->url($cita),
+                'qr_por_correo' => filled($cita->paciente?->email),
             ]);
     }
 

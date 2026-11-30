@@ -574,18 +574,20 @@ HMAC-SHA256 con `APP_KEY` sobre el número, la fecha y la hora de la cita: no se
 guarda en la base y, al reagendar, el código anterior deja de servir. Si se
 cambia `APP_KEY`, dejan de servir todos los pases y enlaces ya enviados.
 
-- **Entrega:** confirmación, cambio de horario y recordatorio. El correo siempre
-  lleva la imagen incrustada; WhatsApp usa la plantilla de
+- **Entrega:** confirmación, cambio de horario y recordatorio. El correo
+  lleva la imagen incrustada y también adjunta (en «no deseado» Gmail no muestra
+  imágenes), con versión de texto; WhatsApp usa la plantilla de
   `DENTISSA_WHATSAPP_PLANTILLA_PASE` (vacía = no se intenta). Al contestar
-  «Sí, asistiré» por WhatsApp, la respuesta incluye el enlace al pase.
-- **Páginas:** `/cita/{id}/pase` y `/cita/{id}/pase.png`, con enlace firmado que
-  caduca un día después de la cita y sin guardarse en caché.
+  «Sí, asistiré» por WhatsApp, la respuesta incluye el enlace a la imagen.
+- **Imagen:** `/cita/{id}/pase.png`, con enlace firmado que caduca un día después
+  de la cita. La página y el botón en la web se quitaron el 30/11/2026.
 - **Validación:** `POST /api/iot/puerta/abrir` con sesión del personal. Abre desde
   30 minutos antes hasta el final de la cita (en curso, todo ese día). Rechaza
   citas canceladas, atendidas o con inasistencia, y la misma lectura repetida en
   10 segundos. El paciente puede salir y volver a entrar dentro de ese horario.
-- **Registro:** cada entrada se guarda en `iot_aperturas_puerta` e
-  `iot_auditoria_staff`, sin la firma.
+- **Registro:** `EntradasPuertaService` guarda cada apertura (paciente, personal y
+  botón) en `iot_aperturas_puerta` e `iot_auditoria_staff`, sin la firma, y da a
+  `GET /api/iot/estado` los totales de hoy y las últimas 5 entradas desde caché.
 - **Pruebas:** `tests/Feature/PaseCitaTest.php`.
 
 ## 10. Expediente clínico
@@ -821,6 +823,8 @@ aplican en commits independientes dentro de las restricciones de `composer.json`
 - Prioritarios (`EVENTOS_PRIORITARIOS`): cancelación, cancelación del paciente, solicitud de
   reagendar, inasistencia, respaldo fallido, `testimonio_nuevo`, `festivos_con_citas`.
 - `accionPrincipal()` determina el destino por tipo de evento.
+- Bandeja (`/notificaciones`): `scopePorAtenderPrimero()` ordena antes de paginar;
+  `partials/figura` es común a la campana y a `partials/aviso-bandeja`.
 - Transmisión: evento `NotificacionSistemaCreada` por Reverb/Echo en el canal privado
   `users.{id}`, despachado con `DB::afterCommit()` para evitar avisos de transacciones
   revertidas. La carga útil incluye el fragmento HTML de `notificaciones/partials/aviso-panel`

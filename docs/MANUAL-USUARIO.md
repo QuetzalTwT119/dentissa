@@ -598,11 +598,13 @@ del consultorio y el enlace para agendar. Esta respuesta se envía como máximo 
 
 ### Código QR para entrar al consultorio
 
-1. Al agendar en línea, el paciente pulsa **Ver mi código QR de entrada**.
-2. También lo recibe por correo y, con la plantilla de WhatsApp activada, por
-   WhatsApp. Si cambia su cita, recibe un código nuevo y el anterior no sirve.
+1. Al agendar, el paciente recibe su código por correo (en el mensaje y como
+   archivo adjunto) y, con la plantilla de WhatsApp activada, por WhatsApp.
+2. Si no lo ve, debe revisar **correo no deseado** y pulsar **No es spam**. Si
+   cambia su cita, recibe un código nuevo y el anterior no sirve.
 3. El día de la cita lo muestra en la puerta. Abre desde 30 minutos antes.
-4. El personal lo lee en la app: **Acceso → Escanear → Activar cámara**.
+4. El personal lo lee en la app: **Acceso → Escanear → Activar cámara**. La entrada
+   aparece en **Sala → Últimas entradas** de todos los dispositivos.
 
 Si el código no abre, la app dice el motivo (muy temprano, cita cancelada o
 terminada, código no válido) y el personal puede abrir desde **Sala → Puerta**.
@@ -1157,10 +1159,13 @@ recuadro punteado.
 
 ### 16.2 Bandeja completa
 
-- Pestañas **Todas**, **Pendientes** y **Leídas**; agrupación por **Hoy**, **Ayer** y
-  **Anteriores**.
+- Filtros **Todas**, **Por atender**, **Sin leer**, **Citas** y, si la cuenta recibe avisos
+  del sistema, **Sistema**. Lo que está **Por atender** aparece siempre primero; el resto se
+  agrupa por **Hoy**, **Ayer**, **Esta semana** y **Anteriores**.
+- Cada aviso muestra el paciente, su tratamiento y lo que pasó. Los de **Por atender** incluyen
+  **Llamar** y **Ya lo atendí**, que lo retira solo de la cuenta de quien lo marca.
 - Permite marcar avisos como leídos de forma individual o masiva, y devolver un aviso
-  leído a pendiente.
+  leído a no leído.
 - Al abrir la campana, los avisos se marcan como vistos y el contador vuelve a cero, pero
   conservan su estado pendiente hasta abrirse o marcarse como leídos.
 - Al abrir un aviso, el sistema conduce a la cita relacionada.

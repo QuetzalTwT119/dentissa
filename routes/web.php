@@ -135,10 +135,9 @@ Route::middleware(['signed', 'throttle:20,1'])
         Route::post('/cita/{cita}/recordatorio/{accion}', [RespuestaRecordatorioController::class, 'responder'])
             ->name('citas.recordatorio.responder');
     });
-// Pase de entrada del paciente (QR). Igual que el recordatorio: sin cuenta, lo
-// autoriza la firma del enlace.
+// Imagen del QR del paciente: la descarga WhatsApp. Sin cuenta, la autoriza la
+// firma del enlace.
 Route::middleware(['signed', 'throttle:60,1'])->group(function () {
-    Route::get('/cita/{cita}/pase', [PaseCitaController::class, 'show'])->name('citas.pase.show');
     Route::get('/cita/{cita}/pase.png', [PaseCitaController::class, 'imagen'])->name('citas.pase.imagen');
 });
 // Webhook de Meta para los botones del recordatorio por WhatsApp. Sin CSRF
