@@ -29,7 +29,33 @@ Route::prefix('iot')->middleware('iot.dispositivo')->group(function () {
         Cache::put('iot_asientos', $request->input('asientos', []), now()->addHours(12));
 
         if ($request->has('ventiladores')) {
-            Cache::put('iot_ventiladores_estado', $request->input('ventiladores'), now()->addHours(12));
+            $prevVents = Cache::get('iot_ventiladores_estado', []);
+            $nuevosVents = $request->input('ventiladores', []);
+
+            if (is_array($nuevosVents)) {
+                foreach ($nuevosVents as $nv) {
+                    $num = (int) ($nv['numero'] ?? 0);
+                    if ($num < 1 || $num > 4) continue;
+                    $encendidoNuevo = (bool) ($nv['encendido'] ?? false);
+                    $modoNuevo = (string) ($nv['modo'] ?? 'AUTO');
+                    $prev = collect($prevVents)->firstWhere('numero', $num);
+
+                    if ($prev !== null && (bool) ($prev['encendido'] ?? false) !== $encendidoNuevo && $modoNuevo === 'AUTO') {
+                        \App\Models\IotAuditoriaStaff::create([
+                            'usuario_nombre' => 'Sistema IoT',
+                            'rol_etiqueta' => 'Sistema',
+                            'categoria' => 'SENSORES',
+                            'origen' => 'AUTOMATICO',
+                            'dispositivo' => "Ventilador {$num}",
+                            'accion' => $encendidoNuevo
+                                ? 'Ventilador encendido (automático por sensor IR)'
+                                : 'Ventilador apagado (sin presencia IR)',
+                        ]);
+                    }
+                }
+            }
+
+            Cache::put('iot_ventiladores_estado', $nuevosVents, now()->addHours(12));
         }
 
         if ($request->has('luces')) {
@@ -82,8 +108,8 @@ Route::prefix('iot')->middleware('app.token')->group(function () {
 
     // 3. Ionic envía control manual para LED o Ventiladores
     Route::post('/actuadores', function (Request $request) {
-        $dispositivo = $request->input('dispositivo');
-        $modo = $request->input('modo', 'AUTO');
+        $dispositivo = (string) $request->input('dispositivo', '');
+        $modo = (string) $request->input('modo', 'AUTO');
         $encendido = (bool) $request->input('encendido', false);
 
         if ($dispositivo === 'LUCES') {
@@ -92,6 +118,31 @@ Route::prefix('iot')->middleware('app.token')->group(function () {
 
         if ($request->has('ventiladores')) {
             Cache::put('iot_comandos_ventiladores', $request->input('ventiladores'), now()->addHours(12));
+        }
+
+        if (str_starts_with($dispositivo, 'VENTILADOR_')) {
+            $num = (int) str_replace('VENTILADOR_', '', $dispositivo);
+            $user = $request->user();
+            $nombreOperador = trim(($user->nombre ?? 'Personal') . ' ' . ($user->apellido ?? ''));
+            $rolEtiqueta = match ($user->rol ?? '') {
+                'super_admin' => 'Doctora titular',
+                'doctor' => 'Doctor',
+                'asistente' => 'Asistente',
+                default => 'Personal',
+            };
+
+            $accion = $modo === 'AUTO'
+                ? 'Retorno a modo AUTO'
+                : ($encendido ? 'Ventilador encendido desde la app' : 'Ventilador apagado desde la app');
+
+            \App\Models\IotAuditoriaStaff::create([
+                'usuario_nombre' => $nombreOperador ?: 'Personal',
+                'rol_etiqueta' => $rolEtiqueta,
+                'categoria' => $modo === 'AUTO' ? 'SENSORES' : 'APP_MANUAL',
+                'origen' => $modo === 'AUTO' ? 'AUTOMATICO' : 'MANUAL',
+                'dispositivo' => $num > 0 ? "Ventilador {$num}" : $dispositivo,
+                'accion' => $accion,
+            ]);
         }
 
         return response()->json(['ok' => true]);
