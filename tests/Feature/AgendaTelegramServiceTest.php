@@ -66,6 +66,8 @@ class AgendaTelegramServiceTest extends TestCase
 
     public function test_guia_al_paciente_hasta_mostrar_horarios_reales(): void
     {
+        // Fecha fija: con la real, fallaba el último día de cada mes.
+        Carbon::setTestNow('2026-11-11 10:00:00');
         $servicio = Servicio::create(['nombre' => 'Preventiva', 'activo' => true]);
         $tratamiento = Tratamiento::create([
             'nombre' => 'Limpieza Dental',
