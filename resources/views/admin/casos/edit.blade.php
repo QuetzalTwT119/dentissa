@@ -64,7 +64,7 @@
                                 @csrf
                                 @method('delete')
                                 <button type="submit" title="Eliminar foto" aria-label="Eliminar foto"
-                                        class="rounded-full bg-white/90 p-1.5 text-rose-600 shadow transition hover:bg-white hover:text-rose-800">
+                                        class="rounded-full bg-white/90 p-3.5 text-rose-600 shadow transition hover:bg-white hover:text-rose-800">
                                     <x-icon name="trash" class="h-4 w-4" />
                                 </button>
                             </form>

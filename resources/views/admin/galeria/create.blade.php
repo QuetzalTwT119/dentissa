@@ -40,7 +40,7 @@
 
                     <div class="flex items-center">
                         <x-checkbox id="activa" name="activa" value="1" :checked="old('activa', true)" />
-                        <x-input-label for="activa" value="Visible en la galería" class="ml-2.5" />
+                        <x-input-label for="activa" value="Visible en la galería" class="py-3 pl-2.5" />
                     </div>
 
                     <div class="flex items-center gap-4 pt-4 border-t border-line">

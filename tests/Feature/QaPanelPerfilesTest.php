@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\RolUsuario;
+use App\Models\Cita;
 use App\Models\Paciente;
 use App\Models\User;
 use App\Support\Telefono;
@@ -33,6 +34,23 @@ class QaPanelPerfilesTest extends TestCase
             ->assertSee('555 010 0001')->assertDontSee('5550100001');
         $this->actingAs($admin)->get(route('admin.usuarios.index'))->assertOk()
             ->assertSee('755 999 0000');
+    }
+
+    public function test_la_agenda_muestra_el_telefono_con_formato_y_marca_sin_espacios(): void
+    {
+        $paciente = Paciente::create(['nombre' => 'Ana', 'apellido' => 'Prueba', 'telefono' => '5550100001', 'email' => 'ana@example.test']);
+        Cita::create(['id_paciente' => $paciente->id, 'fecha_hora' => now()->setTime(10, 0), 'duracion_estimada' => 30, 'estado' => 'agendada']);
+
+        $this->actingAs(User::factory()->create(['rol' => RolUsuario::Doctor]))->get(route('citas.index'))->assertOk()
+            ->assertSee('>555 010 0001</a>', false)->assertSee('tel:5550100001', false);
+    }
+
+    public function test_en_celular_angosto_la_firma_no_empuja_el_menu(): void
+    {
+        foreach (RolUsuario::cases() as $rol) {
+            $this->actingAs(User::factory()->create(['rol' => $rol]))->get(route('dashboard'))->assertOk()
+                ->assertSee('max-[359px]:sr-only', false);
+        }
     }
 
     public function test_un_solo_nombre_especialidad_en_el_panel(): void

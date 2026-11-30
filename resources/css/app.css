@@ -773,6 +773,13 @@
     }
 
     .fila-cita { min-height: 4rem; }
+
+    /* Cada renglón es su propia rejilla: sin un ancho fijo de acciones, las
+       columnas bailaban entre citas con distinto número de botones (QA-48). */
+    @media (min-width: 1280px) {
+        .fila-cita,
+        .fila-cita-cabecera { grid-template-columns: 4.5rem minmax(0, 1.4fr) minmax(0, 1.25fr) 9.5rem 22.5rem; }
+    }
     .fila-cita-cabecera { display: grid; align-items: center; padding-top: 0.75rem; padding-bottom: 0.75rem; }
     .fila-cita-estado { justify-self: start; text-align: left; align-self: center; }
     .fila-cita-hora { align-self: center; }

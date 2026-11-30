@@ -48,7 +48,7 @@
         </p>
         <p class="text-xs text-muted tabular-nums [overflow-wrap:anywhere]">
             @if ($telefonoMarcable !== '')
-                <a href="tel:{{ $telefonoMarcable }}" class="underline-offset-2 hover:text-brand-700 hover:underline" data-cita-llamar>{{ $cita->paciente->telefono }}</a>
+                <a href="tel:{{ $telefonoMarcable }}" class="underline-offset-2 hover:text-brand-700 hover:underline" data-cita-llamar>{{ \App\Support\Telefono::legible($cita->paciente->telefono) }}</a>
             @else
                 {{ $cita->paciente?->email ?: '—' }}
             @endif
