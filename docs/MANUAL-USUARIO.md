@@ -323,9 +323,10 @@ propia aparece atenuada con ⓘ, ya que nadie puede desactivarse a sí mismo.
 - Las acciones sensibles (eliminar, cancelar una cita, desactivar, entre otras) abren una
   ventana de confirmación propia del sistema. Puede cerrarse con **Esc**, con
   **Cancelar** o pulsando fuera de ella.
-- Tras crear, guardar o eliminar, aparece un aviso en la esquina inferior derecha: verde
-  cuando la operación fue exitosa (se oculta solo) o rojo cuando falta información (se
-  cierra con ×).
+- Tras crear, guardar o eliminar, aparece un aviso arriba al centro: con palomita cuando la
+  operación fue exitosa (se oculta solo; se detiene con el puntero encima) o en rojo cuando
+  falta información (se cierra con ×).
+- En la Agenda, el aviso dice de quién es la cita y su renglón queda resaltado.
 - Los campos obligatorios se marcan con asterisco (\*). Si un dato falta o es incorrecto,
   el mensaje aparece en rojo debajo del campo y el cursor se coloca en el primer error.
 - **Guardar cambios** permanece deshabilitado hasta que se modifica algún dato, y vuelve a

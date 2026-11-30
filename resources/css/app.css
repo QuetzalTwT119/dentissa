@@ -731,6 +731,34 @@
     opacity: 0.6;
 }
 
+/* Cita recién cambiada (H-119): el color se queda hasta salir de la pantalla. */
+.fila-cita[data-cita-resaltada] {
+    background: #fdf1f4;
+    box-shadow: inset 4px 0 0 #c13866;
+    /* En celular la tarjeta es alta: deja libre el espacio del aviso. */
+    scroll-margin-top: 15rem;
+}
+
+.fila-cita[data-cita-resaltada] > * {
+    opacity: 1;
+}
+
+@media (min-width: 1024px) {
+    .fila-cita[data-cita-resaltada] { scroll-margin-top: 0; }
+}
+
+.aviso-sesion {
+    animation: aviso-sesion-entra 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes aviso-sesion-entra {
+    from { opacity: 0; transform: translateY(-10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .aviso-sesion { animation: none; }
+}
+
 .fila-cita-cabecera {
     display: none;
 }
