@@ -187,37 +187,90 @@ Route::prefix('iot')->middleware('app.token')->group(function () {
         ]);
     });
 
-    // 6. Estadísticas en vacío mientras estamos en fase de pruebas de hardware
+    // 6. Estadísticas reales desde MySQL (iot_sesiones_asiento + iot_aperturas_puerta)
     Route::get('/estadisticas', function (Request $request) {
+        $periodo = $request->query('periodo', 'hoy');
+        $mes = (int) $request->query('mes', now()->month);
+        $anio = (int) $request->query('anio', now()->year);
+
+        [$inicio, $fin] = match ($periodo) {
+            'semana' => [now()->subDays(6)->startOfDay(), now()->endOfDay()],
+            'mes' => [
+                \Carbon\Carbon::create($anio, max(1, min(12, $mes)), 1)->startOfMonth(),
+                \Carbon\Carbon::create($anio, max(1, min(12, $mes)), 1)->endOfMonth(),
+            ],
+            'anio' => [
+                \Carbon\Carbon::create($anio, 1, 1)->startOfYear(),
+                \Carbon\Carbon::create($anio, 12, 31)->endOfYear(),
+            ],
+            default => [now()->startOfDay(), now()->endOfDay()],
+        };
+
+        $sesiones = \App\Models\IotSesionAsiento::whereBetween('ocupado_desde', [$inicio, $fin])->get();
+        $aperturas = \App\Models\IotAperturaPuerta::whereBetween('abierta_at', [$inicio, $fin])->get();
+
+        $totalUsos = $sesiones->count();
+        $asientos = [];
+
+        for ($num = 1; $num <= 6; $num++) {
+            $delAsiento = $sesiones->where('asiento_numero', $num);
+            $veces = $delAsiento->count();
+            $segundos = (int) $delAsiento->sum('duracion_segundos');
+            $ocupadoAhora = $delAsiento->whereNull('ocupado_hasta')->isNotEmpty();
+
+            $asientos[] = [
+                'numero' => $num,
+                'hilera' => $num <= 3 ? 'IZQUIERDA' : 'DERECHA',
+                'veces_usado' => $veces,
+                'tiempo_total_segundos' => $segundos,
+                'porcentaje_uso' => $totalUsos > 0 ? (int) round(($veces / $totalUsos) * 100) : 0,
+                'ocupado_ahora' => $ocupadoAhora,
+            ];
+        }
+
+        $qrPacientes = $aperturas->where('origen', 'QR_PACIENTE')->count();
+        $qrStaff = $aperturas->where('origen', 'QR_STAFF')->count();
+        $manualApp = $aperturas->where('origen', 'APP_MANUAL')->count();
+
+        $pacientesIngresados = $qrPacientes + $manualApp;
+        $sillasVinculadas = $sesiones
+            ->whereNotNull('apertura_puerta_id')
+            ->unique(fn ($s) => $s->apertura_puerta_id . '-' . $s->asiento_numero)
+            ->count();
+
         return response()->json([
-            'periodo' => $request->query('periodo', 'hoy'),
-            'mes' => (int) $request->query('mes', now()->month),
-            'anio' => (int) $request->query('anio', now()->year),
-            'asientos' => [],
+            'periodo' => $periodo,
+            'mes' => $mes,
+            'anio' => $anio,
+            'asientos' => $asientos,
+            'resumen' => [
+                'qr_pacientes' => $qrPacientes,
+                'qr_staff' => $qrStaff,
+                'manual_app' => $manualApp,
+                'sillas_por_ingreso' => $pacientesIngresados > 0
+                    ? round($sillasVinculadas / $pacientesIngresados, 2)
+                    : 0,
+            ],
         ]);
     });
-});
 
-Route::post('/iot/seed-historico', function (\Illuminate\Http\Request $request) {
-    if ($request->header('X-Seed-Key') !== 'dentissa-seed-2026') {
-        return response()->json(['ok' => false, 'error' => 'Clave inválida'], 401);
-    }
+    // 7. Bitácora de auditoría real desde MySQL (iot_auditoria_staff)
+    Route::get('/auditoria', function (Request $request) {
+        $limite = min(300, max(20, (int) $request->query('limit', 150)));
+        $logs = \App\Models\IotAuditoriaStaff::orderByDesc('created_at')
+            ->limit($limite)
+            ->get()
+            ->map(fn ($item) => [
+                'id' => (string) $item->id,
+                'usuarioNombre' => $item->usuario_nombre,
+                'rol_etiqueta' => $item->rol_etiqueta,
+                'categoria' => $item->categoria,
+                'origen' => $item->origen,
+                'dispositivo' => $item->dispositivo,
+                'accion' => $item->accion,
+                'fechaHora' => $item->created_at?->toIso8601String(),
+            ]);
 
-    try {
-        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-        (new \Database\Seeders\IotHistoricoSeeder())->run();
-
-        return response()->json([
-            'ok' => true,
-            'aperturas' => \App\Models\IotAperturaPuerta::count(),
-            'sesiones' => \App\Models\IotSesionAsiento::count(),
-            'auditoria' => \App\Models\IotAuditoriaStaff::count(),
-        ]);
-    } catch (\Throwable $e) {
-        return response()->json([
-            'ok' => false,
-            'error' => $e->getMessage(),
-            'linea' => $e->getFile() . ':' . $e->getLine(),
-        ], 500);
-    }
+        return response()->json(['auditoria' => $logs]);
+    });
 });
