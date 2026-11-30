@@ -13,32 +13,40 @@ class NotificacionSistemaController extends Controller
     public function index(Request $request): View
     {
         $filtros = $this->filtros($request, [
-            'estado' => ['nullable', 'in:todas,pendientes,leidas'],
+            'estado' => ['nullable', 'in:todas,por_atender,citas,sistema,pendientes,leidas'],
         ]);
+        $estado = $filtros['estado'] ?? 'todas';
+        $usuario = $request->user();
 
-        $consulta = $request->user()->notificacionesSistema();
-        $notificaciones = (clone $consulta)
-            ->when(($filtros['estado'] ?? 'todas') === 'pendientes', fn ($query) => $query->whereNull('leida_en'))
-            ->when(($filtros['estado'] ?? 'todas') === 'leidas', fn ($query) => $query->whereNotNull('leida_en'))
-            // La acción de cada aviso ("Ver en la agenda") necesita su cita.
-            ->with('cita')
+        $notificaciones = $usuario->notificacionesSistema()
+            ->when($estado === 'por_atender', fn ($query) => $query->porAtender())
+            ->when($estado === 'citas', fn ($query) => $query->whereNotNull('id_cita'))
+            ->when($estado === 'sistema', fn ($query) => $query->whereNull('id_cita'))
+            ->when($estado === 'pendientes', fn ($query) => $query->whereNull('leida_en'))
+            ->when($estado === 'leidas', fn ($query) => $query->whereNotNull('leida_en'))
+            // Cada renglón muestra el paciente y el tratamiento de su cita.
+            ->with(['cita.paciente', 'cita.tratamiento'])
+            // Bandeja (30/11/2026): lo que pide acción va primero, en todas las páginas.
+            ->porAtenderPrimero()
             ->latest()
+            ->latest('id')
             ->paginate($this->paginationPageSize($request))
             ->withQueryString();
 
         return view('notificaciones.index', [
             'notificaciones' => $notificaciones,
-            'gruposNotificaciones' => $notificaciones->getCollection()->groupBy(function (NotificacionSistema $notificacion): string {
-                return match (true) {
-                    $notificacion->created_at->isToday() => 'Hoy',
-                    $notificacion->created_at->isYesterday() => 'Ayer',
-                    default => 'Anteriores',
-                };
+            'gruposNotificaciones' => $notificaciones->getCollection()->groupBy(fn (NotificacionSistema $aviso): string => match (true) {
+                $aviso->requiereAccion() => 'Por atender',
+                $aviso->created_at->isToday() => 'Hoy',
+                $aviso->created_at->isYesterday() => 'Ayer',
+                $aviso->created_at->gte(now()->startOfWeek()) => 'Esta semana',
+                default => 'Anteriores',
             }),
-            'noLeidas' => $request->user()->notificacionesSistema()->whereNull('leida_en')->count(),
-            'leidas' => $request->user()->notificacionesSistema()->whereNotNull('leida_en')->count(),
-            'total' => $request->user()->notificacionesSistema()->count(),
-            'estadoActual' => $filtros['estado'] ?? 'todas',
+            'porAtender' => $usuario->notificacionesSistema()->porAtender()->count(),
+            'noLeidas' => $usuario->notificacionesSistema()->whereNull('leida_en')->count(),
+            'haySistema' => $usuario->notificacionesSistema()->whereNull('id_cita')->exists(),
+            'total' => $usuario->notificacionesSistema()->count(),
+            'estadoActual' => $estado,
         ]);
     }
 
@@ -114,7 +122,7 @@ class NotificacionSistemaController extends Controller
         abort_unless($notificacion->user_id === $request->user()->id, 404);
         $notificacion->update(['leida_en' => null]);
 
-        return back()->with('success', 'Notificación marcada como pendiente.');
+        return back()->with('success', 'Notificación marcada como no leída.');
     }
 
     public function marcarTodasLeidas(Request $request): RedirectResponse|JsonResponse

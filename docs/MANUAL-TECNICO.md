@@ -823,6 +823,8 @@ aplican en commits independientes dentro de las restricciones de `composer.json`
 - Prioritarios (`EVENTOS_PRIORITARIOS`): cancelación, cancelación del paciente, solicitud de
   reagendar, inasistencia, respaldo fallido, `testimonio_nuevo`, `festivos_con_citas`.
 - `accionPrincipal()` determina el destino por tipo de evento.
+- Bandeja (`/notificaciones`): `scopePorAtenderPrimero()` ordena antes de paginar;
+  `partials/figura` es común a la campana y a `partials/aviso-bandeja`.
 - Transmisión: evento `NotificacionSistemaCreada` por Reverb/Echo en el canal privado
   `users.{id}`, despachado con `DB::afterCommit()` para evitar avisos de transacciones
   revertidas. La carga útil incluye el fragmento HTML de `notificaciones/partials/aviso-panel`

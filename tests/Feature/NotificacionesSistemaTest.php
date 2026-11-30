@@ -169,7 +169,7 @@ class NotificacionesSistemaTest extends TestCase
         $this->actingAs($admin)
             ->get(route('notificaciones.index'))
             ->assertOk()
-            ->assertSee('Hoy')
+            ->assertSee('data-bandeja-grupo="Por atender"', false)
             ->assertSee('Cancelación')
             ->assertSee('border-rose-200', false);
     }
@@ -196,7 +196,7 @@ class NotificacionesSistemaTest extends TestCase
             ->assertOk()
             ->assertSee('Aviso pendiente')
             ->assertDontSee('<h3 class="font-semibold text-gray-900">Aviso leído</h3>', false)
-            ->assertSee('Pendientes');
+            ->assertSee('Sin leer');
 
         $this->actingAs($admin)
             ->get(route('notificaciones.index', ['estado' => 'leidas']))
