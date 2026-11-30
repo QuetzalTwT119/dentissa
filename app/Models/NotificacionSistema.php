@@ -63,6 +63,14 @@ class NotificacionSistema extends Model
         return $query->whereIn('evento', self::EVENTOS_PRIORITARIOS)->whereNull('atendida_en');
     }
 
+    /** Sin atender primero; el resto conserva el orden que siga. */
+    public function scopePorAtenderPrimero(Builder $query): Builder
+    {
+        $marcas = implode(', ', array_fill(0, count(self::EVENTOS_PRIORITARIOS), '?'));
+
+        return $query->orderByRaw("CASE WHEN evento IN ({$marcas}) AND atendida_en IS NULL THEN 0 ELSE 1 END", self::EVENTOS_PRIORITARIOS);
+    }
+
     /** Lo demás: informativos, o prioritarios que ya se atendieron. */
     public function scopeInformativas(Builder $query): Builder
     {
