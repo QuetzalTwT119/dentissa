@@ -273,7 +273,7 @@ class CitaController extends Controller
         $notificaciones->citaConfirmada($cita->load(['paciente', 'tratamiento']));
         $notificacionesInternas->cambioCita($cita, 'confirmada', $request->user()->id);
 
-        return Redirect::route('citas.index', ['fecha' => $cita->fecha_hora->toDateString()])->with('success', 'Cita confirmada correctamente.');
+        return Redirect::route('citas.index', ['fecha' => $cita->fecha_hora->toDateString()])->with($this->avisoDeCita($cita, 'Cita confirmada correctamente.'));
     }
 
     public function edit(Cita $cita): View
@@ -341,7 +341,7 @@ class CitaController extends Controller
         $notificaciones->citaReagendada($cita->load('paciente'));
         $notificacionesInternas->cambioCita($cita, 'reagendada', $request->user()->id);
 
-        return Redirect::route('citas.index', ['fecha' => $cita->fecha_hora->toDateString()])->with('success', 'Cita reagendada correctamente.');
+        return Redirect::route('citas.index', ['fecha' => $cita->fecha_hora->toDateString()])->with($this->avisoDeCita($cita, 'Cita reagendada correctamente.'));
     }
 
     public function cancel(Request $request, Cita $cita, NotificacionService $notificaciones, NotificacionInternaService $notificacionesInternas, AuditoriaService $auditoria): RedirectResponse
@@ -509,7 +509,21 @@ class CitaController extends Controller
         $vieneDeLaAgenda = $anterior === $agenda || str_starts_with($anterior, $agenda.'?');
 
         return Redirect::to($vieneDeLaAgenda ? $anterior : route('citas.index', ['fecha' => $cita->fecha_hora->toDateString()]))
-            ->with('success', $mensaje);
+            ->with($this->avisoDeCita($cita, $mensaje));
+    }
+
+    /**
+     * El aviso dice de quién es la cita y la agenda resalta su renglón (H-119).
+     *
+     * @return array<string, int|string>
+     */
+    private function avisoDeCita(Cita $cita, string $mensaje): array
+    {
+        return [
+            'success' => $mensaje,
+            'aviso_detalle' => ($cita->paciente?->nombre_completo ?? 'Paciente').' · '.$cita->fecha_hora->format('d/m/Y, H:i'),
+            'cita_resaltada' => $cita->id,
+        ];
     }
 
     private function datosAuditoria(Cita $cita, ?string $canal = null): array
