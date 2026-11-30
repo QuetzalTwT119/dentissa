@@ -9,31 +9,18 @@
     avisos del sistema usan un marco punteado porque no vienen de una persona.
 --}}
 @php
-    [$icono, $tono] = $notificacion->insignia();
     $persona = $notificacion->persona();
     $porAtender = $notificacion->requiereAccion();
-    $iconos = [
-        'calendario' => '<path d="M8 3v3m8-3v3M4.5 9.5h15M6.5 5h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>',
-        'palomita' => '<path d="M5.5 12.5l4 4 9-9"/>',
-        'tache' => '<path d="M7 7l10 10M17 7 7 17"/>',
-        'ciclo' => '<path d="M17.5 9.2A6 6 0 0 0 6.6 9M6.5 14.8A6 6 0 0 0 17.4 15M6.4 5.8V9h3.2M17.6 18.2V15h-3.2"/>',
-        'alerta' => '<path d="M12 8.5v5M12 17h.01M10.3 4.6 3.4 16.6a2 2 0 0 0 1.7 3h13.8a2 2 0 0 0 1.7-3L13.7 4.6a2 2 0 0 0-3.4 0z"/>',
-        'nube' => '<path d="M7 18.5a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 9.2a4.7 4.7 0 0 1 .3 9.3H7z"/>',
-    ];
-    $svg = fn (string $clase) => '<svg class="'.$clase.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.$iconos[$icono].'</svg>';
 @endphp
 
 @php
-    $figura = $persona
-        ? '<span class="aviso-avatar avatar-tono-'.$notificacion->tonoAvatar().'" aria-hidden="true">'.e($notificacion->iniciales()).'<span class="aviso-insignia aviso-tono-'.$tono.'">'.$svg('h-3 w-3').'</span></span>'
-        : '<span class="aviso-sistema aviso-tono-'.$tono.'" aria-hidden="true">'.$svg('h-5 w-5').'</span>';
     $tiempo = '<time class="shrink-0 text-xs text-muted" datetime="'.$notificacion->created_at->toIso8601String().'">'.e($notificacion->created_at->diffForHumans()).'</time>';
 @endphp
 
 @if ($porAtender)
     @php [$textoAccion, $urlAccion] = $notificacion->accionPrincipal(); @endphp
     <article data-notification-preview="{{ $notificacion->id }}" data-notification-task class="mx-3 mb-2 flex gap-3 rounded-2xl border border-amber-200 bg-amber-50/60 p-3">
-        {!! $figura !!}
+        @include('notificaciones.partials.figura')
         <div class="min-w-0 flex-1">
             <p class="flex items-start justify-between gap-3">
                 <span data-notification-preview-title class="text-sm font-semibold text-ink">{{ $notificacion->titulo }}</span>
@@ -55,7 +42,7 @@
 @else
     <a data-notification-preview="{{ $notificacion->id }}" data-notification-read-url="{{ route('notificaciones.leida', $notificacion, false) }}" href="{{ $notificacion->accionPrincipal()[1] }}" class="relative flex gap-3 px-4 py-3 transition hover:bg-cream focus:bg-cream focus:outline-none {{ $notificacion->leida_en ? 'aviso-leido' : '' }}">
         <span data-notification-preview-dot class="absolute left-1.5 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full {{ $notificacion->leida_en ? 'hidden' : 'bg-brand-600' }}" aria-hidden="true"></span>
-        {!! $figura !!}
+        @include('notificaciones.partials.figura')
         <span class="min-w-0 flex-1">
             <span class="flex items-start justify-between gap-3">
                 <span data-notification-preview-title class="text-sm {{ $notificacion->leida_en ? 'font-medium text-ink-soft' : 'font-semibold text-ink' }}">{{ $notificacion->titulo }}</span>

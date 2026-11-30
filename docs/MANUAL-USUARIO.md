@@ -1161,10 +1161,13 @@ recuadro punteado.
 
 ### 16.2 Bandeja completa
 
-- Pestañas **Todas**, **Pendientes** y **Leídas**; agrupación por **Hoy**, **Ayer** y
-  **Anteriores**.
+- Filtros **Todas**, **Por atender**, **Sin leer**, **Citas** y, si la cuenta recibe avisos
+  del sistema, **Sistema**. Lo que está **Por atender** aparece siempre primero; el resto se
+  agrupa por **Hoy**, **Ayer**, **Esta semana** y **Anteriores**.
+- Cada aviso muestra el paciente, su tratamiento y lo que pasó. Los de **Por atender** incluyen
+  **Llamar** y **Ya lo atendí**, que lo retira solo de la cuenta de quien lo marca.
 - Permite marcar avisos como leídos de forma individual o masiva, y devolver un aviso
-  leído a pendiente.
+  leído a no leído.
 - Al abrir la campana, los avisos se marcan como vistos y el contador vuelve a cero, pero
   conservan su estado pendiente hasta abrirse o marcarse como leídos.
 - Al abrir un aviso, el sistema conduce a la cita relacionada.
