@@ -567,6 +567,27 @@ desde un entorno local se procesan en producción y no afectan la base local.
 constituye la aceptación. Las ofertas no se aplican en este canal. El token reside solo en
 `DENTISSA_TELEGRAM_BOT_TOKEN`; regenerarlo invalida el anterior y requiere redespliegue.
 
+### Pase de entrada del paciente (QR)
+
+`PaseCitaService` genera el código `DENTISSA-CITA:{id}:{firma}`. La firma es un
+HMAC-SHA256 con `APP_KEY` sobre el número, la fecha y la hora de la cita: no se
+guarda en la base y, al reagendar, el código anterior deja de servir. Si se
+cambia `APP_KEY`, dejan de servir todos los pases y enlaces ya enviados.
+
+- **Entrega:** confirmación, cambio de horario y recordatorio. El correo siempre
+  lleva la imagen incrustada; WhatsApp usa la plantilla de
+  `DENTISSA_WHATSAPP_PLANTILLA_PASE` (vacía = no se intenta). Al contestar
+  «Sí, asistiré» por WhatsApp, la respuesta incluye el enlace al pase.
+- **Páginas:** `/cita/{id}/pase` y `/cita/{id}/pase.png`, con enlace firmado que
+  caduca un día después de la cita y sin guardarse en caché.
+- **Validación:** `POST /api/iot/puerta/abrir` con sesión del personal. Abre desde
+  30 minutos antes hasta el final de la cita (en curso, todo ese día). Rechaza
+  citas canceladas, atendidas o con inasistencia, y la misma lectura repetida en
+  10 segundos. El paciente puede salir y volver a entrar dentro de ese horario.
+- **Registro:** cada entrada se guarda en `iot_aperturas_puerta` e
+  `iot_auditoria_staff`, sin la firma.
+- **Pruebas:** `tests/Feature/PaseCitaTest.php`.
+
 ## 10. Expediente clínico
 
 | Componente | Implementación |

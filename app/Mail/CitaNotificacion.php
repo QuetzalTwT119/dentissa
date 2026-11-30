@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Models\Cita;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -19,6 +20,8 @@ class CitaNotificacion extends Mailable
     public function __construct(
         public string $titulo,
         public string $mensaje,
+        /** Con cita, el correo incluye su pase de entrada (QR). */
+        public ?Cita $cita = null,
     ) {}
 
     public function envelope(): Envelope

@@ -71,7 +71,10 @@
                         </dl>
                     @endif
                     <p class="conf-cierre mt-5 text-callout text-muted">Tu cita quedó registrada en el consultorio. Guarda estos datos o toma una captura; si necesitas cambiarla, comunícate con el consultorio.</p>
-                    <a href="/" class="conf-cierre btn-brand mt-8 w-full py-3 sm:w-auto sm:px-8">
+                    @if ($pase = session('cita_resumen')['pase'] ?? null)
+                        <a href="{{ $pase }}" class="conf-cierre btn-brand mt-8 w-full py-3 sm:w-auto sm:px-8">Ver mi código QR de entrada</a>
+                    @endif
+                    <a href="/" class="conf-cierre btn-secondary mt-3 w-full py-3 sm:w-auto sm:px-8">
                         Volver al inicio
                     </a>
                 </div>

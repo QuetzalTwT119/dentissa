@@ -11,7 +11,7 @@
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#fdf1f4; padding:32px 0;">
             <tr>
                 <td align="center">
-                    <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="background-color:#ffffff; border-radius:12px; overflow:hidden;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px; background-color:#ffffff; border-radius:12px; overflow:hidden;">
                         <tr>
                             <td style="background-color:#d75078; padding:24px 32px;">
                                 <p style="margin:0; color:#ffffff; font-size:13px; letter-spacing:0.08em; text-transform:uppercase;">Melissa López N. — Odontología integral</p>
@@ -44,6 +44,7 @@
                                 </table>
                             </td>
                         </tr>
+                        @include('emails.partials.pase', ['cita' => $cita])
                         <tr>
                             <td style="padding:16px 32px; background-color:#fdf1f4;">
                                 <p style="margin:0; color:#9ca3af; font-size:11px;">
