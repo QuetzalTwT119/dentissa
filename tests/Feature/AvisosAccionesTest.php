@@ -55,7 +55,7 @@ class AvisosAccionesTest extends TestCase
             ->delete(route('admin.servicios.destroy', $servicio))
             ->assertOk()
             ->assertSee('data-aviso-sesion="success"', false)
-            ->assertSee('Servicio «Ortodoncia» eliminado.');
+            ->assertSee('Especialidad «Ortodoncia» eliminada.');
     }
 
     public function test_los_errores_tambien_se_avisan_y_no_se_duplican(): void

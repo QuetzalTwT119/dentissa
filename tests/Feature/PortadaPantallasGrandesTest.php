@@ -7,7 +7,7 @@ use Tests\TestCase;
 
 /**
  * Pantallas grandes (27/11/2026, H-116): en 1920 px quedaban 344 px vacíos a cada
- * lado. Desde 1536 px (2xl) el sitio crece a 88rem y el teléfono sale en el encabezado.
+ * lado. Desde 1536 px (2xl) el sitio crece a 88rem (el teléfono en el encabezado se quitó a pedido del usuario).
  */
 class PortadaPantallasGrandesTest extends TestCase
 {
@@ -22,11 +22,9 @@ class PortadaPantallasGrandesTest extends TestCase
         $this->assertGreaterThanOrEqual(8, substr_count($html, 'max-w-7xl 2xl:max-w-[88rem]'));
     }
 
-    public function test_el_telefono_sale_en_el_encabezado_solo_en_pantallas_grandes(): void
+    /** 27/11/2026: el usuario pidió quitar el teléfono del encabezado de escritorio. */
+    public function test_el_encabezado_de_escritorio_no_lleva_telefono(): void
     {
-        $this->get('/')->assertOk()
-            ->assertSee('data-telefono-encabezado', false)
-            ->assertSee('aria-label="Llamar al consultorio: '.config('dentissa.contacto.telefono').'"', false)
-            ->assertSee('hidden min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold tabular-nums text-ink-soft transition-colors hover:text-brand-700 2xl:inline-flex', false);
+        $this->get('/')->assertOk()->assertDontSee('data-telefono-encabezado', false);
     }
 }

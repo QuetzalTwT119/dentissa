@@ -36,7 +36,7 @@
                                     <p class="font-semibold text-ink">{{ $paciente->nombre_completo }}</p>
                                 </div>
                             </td>
-                            <td class="px-6 py-4 font-mono text-sm text-ink-soft">{{ $paciente->telefono ?? '—' }}</td>
+                            <td class="px-6 py-4 font-mono text-sm text-ink-soft">{{ \App\Support\Telefono::legible($paciente->telefono) }}</td>
                             <td class="px-6 py-4">
                                 @if ($paciente->historiaClinica)
                                     <x-chip class="border border-sage-200 bg-sage-50 text-sage-800">Llena</x-chip>

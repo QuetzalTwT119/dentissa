@@ -26,7 +26,7 @@
 
                     <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 pt-3 border-t border-brand-100/60 text-xs text-ink">
                         <div>
-                            <span class="font-semibold text-ink">Servicio:</span>
+                            <span class="font-semibold text-ink">Especialidad:</span>
                             <span>{{ $cita->servicio->nombre ?? '—' }}</span>
                         </div>
                         <div>

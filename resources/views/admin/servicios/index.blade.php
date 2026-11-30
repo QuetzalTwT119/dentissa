@@ -13,17 +13,17 @@
 
             <x-admin.card>
 
-                <x-pagination-summary :items="$servicios" label="servicios">
+                <x-pagination-summary :items="$servicios" label="especialidades">
                     <x-slot:filtros>
                         <x-filtro.barra :action="route('admin.servicios.index')" :campos="['buscar', 'activo']">
-                            <x-filtro.buscar name="buscar" etiqueta="Buscar servicios" placeholder="Nombre del servicio…" />
+                            <x-filtro.buscar name="buscar" etiqueta="Buscar especialidades" placeholder="Nombre…" />
                             <x-filtro.select name="activo" etiqueta="Filtrar por estado" todos="Todos los estados" :opciones="['1' => 'Disponibles', '0' => 'No disponibles']" />
                         </x-filtro.barra>
                     </x-slot:filtros>
                     <x-slot:acciones>
                         <a href="{{ route('admin.servicios.create') }}" class="btn-brand min-h-11 px-5">
                             <svg class="h-4 w-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /> </svg>
-                            Nuevo servicio
+                            Nueva especialidad
                         </a>
                     </x-slot:acciones>
                 </x-pagination-summary>
@@ -60,13 +60,13 @@
                                     {{-- Con filtro, el vecino de la lista no es el del carrusel: las flechas
                                          moverían junto a uno oculto. Se ordena con la lista completa. --}}
                                     @if ($filtrando)
-                                    <x-ayuda etiqueta="Orden con filtro">Para cambiar el orden, quita el filtro: las flechas mueven el servicio junto a su vecino en la lista completa.</x-ayuda>
+                                    <x-ayuda etiqueta="Orden con filtro">Para cambiar el orden, quita el filtro: las flechas mueven la especialidad junto a su vecina en la lista completa.</x-ayuda>
                                     @else
                                     <span @class(['invisible' => $esPrimero])>
                                     <x-admin.boton-fila :action="route('admin.servicios.mover', [$servicio, 'arriba'])" color="muted" :deshabilitado="$esPrimero"
                                                         :etiqueta="'Subir «'.$servicio->nombre.'» un lugar'"
                                                         :titulo="'¿Subir «'.$servicio->nombre.'» un lugar?'"
-                                                        mensaje="Cambia el orden en que se muestran los servicios."
+                                                        mensaje="Cambia el orden en que se muestran las especialidades."
                                                         boton="Sí, subir">
                                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
                                     </x-admin.boton-fila>
@@ -75,7 +75,7 @@
                                     <x-admin.boton-fila :action="route('admin.servicios.mover', [$servicio, 'abajo'])" color="muted" :deshabilitado="$esUltimo"
                                                         :etiqueta="'Bajar «'.$servicio->nombre.'» un lugar'"
                                                         :titulo="'¿Bajar «'.$servicio->nombre.'» un lugar?'"
-                                                        mensaje="Cambia el orden en que se muestran los servicios."
+                                                        mensaje="Cambia el orden en que se muestran las especialidades."
                                                         boton="Sí, bajar">
                                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                                     </x-admin.boton-fila>
@@ -96,20 +96,20 @@
                             </td>
                             <td class="px-6 py-4 text-right">
                                 <div class="flex items-center justify-end gap-1.5">
-                                    <x-admin.acciones-fila :editar="route('admin.servicios.edit', $servicio)" :eliminar="route('admin.servicios.destroy', $servicio)" :bloqueo-eliminar="$servicio->citas_activas ? 'Tiene '.$servicio->citas_activas.' '.($servicio->citas_activas === 1 ? 'cita activa' : 'citas activas').'. Puedes desactivarlo en lugar de eliminarlo.' : null" que="el servicio" confirmar-titulo="¿Eliminar el servicio «{{ $servicio->nombre }}»?" />
+                                    <x-admin.acciones-fila :editar="route('admin.servicios.edit', $servicio)" :eliminar="route('admin.servicios.destroy', $servicio)" :bloqueo-eliminar="$servicio->citas_activas ? 'Tiene '.$servicio->citas_activas.' '.($servicio->citas_activas === 1 ? 'cita activa' : 'citas activas').'. Puedes desactivarla en lugar de eliminarla.' : null" que="la especialidad" confirmar-titulo="¿Eliminar la especialidad «{{ $servicio->nombre }}»?" />
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <x-admin.empty-state
                             cols="5"
-                            :title="$filtrando ? 'No hay servicios con esos criterios' : 'No hay servicios registrados todavía'"
-                            :description="$filtrando ? 'Cambia la búsqueda o el estado para ver otros servicios.' : 'Comienza agregando las áreas de atención y especialidades que ofrece Dentissa.'"
+                            :title="$filtrando ? 'No hay especialidades con esos criterios' : 'No hay especialidades registradas todavía'"
+                            :description="$filtrando ? 'Cambia la búsqueda o el estado para ver otras especialidades.' : 'Comienza agregando las áreas de atención y especialidades que ofrece Dentissa.'"
                         />
                     @endforelse
                 </x-admin.table>
 
-                <x-pagination-summary :items="$servicios" label="servicios" posicion="abajo" />
+                <x-pagination-summary :items="$servicios" label="especialidades" posicion="abajo" />
             </x-admin.card>
         </div>
     </div>

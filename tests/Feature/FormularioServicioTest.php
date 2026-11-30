@@ -35,7 +35,7 @@ class FormularioServicioTest extends TestCase
         foreach ([route('admin.servicios.create'), route('admin.servicios.edit', $servicio)] as $url) {
             $this->actingAs($this->admin)->get($url)->assertOk()
                 ->assertSee('id="form-servicio"', false)
-                ->assertSee('Datos del servicio')
+                ->assertSee('Datos de la especialidad')
                 ->assertSee('Tratamientos que se pueden agendar')
                 ->assertSee('Limpieza Dental')
                 ->assertSee('data-vista-previa-servicio', false)
@@ -48,8 +48,8 @@ class FormularioServicioTest extends TestCase
 
         // Nuevo: con su propio botón; avisa que nace disponible y dónde se oculta.
         $this->actingAs($this->admin)->get(route('admin.servicios.create'))
-            ->assertSee('Nuevo servicio')
-            ->assertSee('Crear servicio')
+            ->assertSee('Nueva especialidad')
+            ->assertSee('Crear especialidad')
             ->assertSee('Para ocultarlo, usa el interruptor de la lista.');
 
         // Editar uno oculto: aviso sin control, para que no sorprenda que no salga.
@@ -67,14 +67,14 @@ class FormularioServicioTest extends TestCase
         $this->actingAs($this->admin)
             ->post(route('admin.servicios.store'), ['nombre' => 'Ortodoncia', 'activo' => '1', 'tratamientos_enviados' => '1', 'tratamiento_ids' => [$limpieza->id]])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('success', 'Servicio «Ortodoncia» creado.');
+            ->assertSessionHas('success', 'Especialidad «Ortodoncia» creada.');
 
         $this->assertSame([$limpieza->id], Servicio::where('nombre', 'Ortodoncia')->firstOrFail()->tratamientos()->pluck('tratamientos.id')->all());
 
         // Sin tratamientos se avisa qué verá el paciente.
         $this->actingAs($this->admin)
             ->post(route('admin.servicios.store'), ['nombre' => 'Endodoncia', 'activo' => '1', 'tratamientos_enviados' => '1'])
-            ->assertSessionHas('success', 'Servicio «Endodoncia» creado. Sin tratamientos, la portada lo muestra como "Agenda por teléfono".');
+            ->assertSessionHas('success', 'Especialidad «Endodoncia» creada. Sin tratamientos, la portada la muestra como "Agenda por teléfono".');
     }
 
     public function test_la_lista_y_el_filtro_usan_el_mismo_nombre_que_el_formulario(): void

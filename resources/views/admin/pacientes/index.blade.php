@@ -17,7 +17,7 @@
                 <x-pagination-summary :items="$pacientes" label="pacientes">
                     <x-slot:filtros>
                         <x-filtro.barra :action="route('admin.pacientes.index')" :campos="['buscar']">
-                            <x-filtro.buscar etiqueta="Buscar pacientes por nombre, correo o teléfono" placeholder="Nombre, correo o teléfono…" />
+                            <x-filtro.buscar etiqueta="Buscar pacientes por nombre, correo o teléfono" placeholder="Nombre o teléfono…" />
                         </x-filtro.barra>
                     </x-slot:filtros>
                     {{-- Registrar sin cita (24/11/2026), como "Nuevo usuario". --}}
@@ -59,7 +59,7 @@
                                 {{ $paciente->email ?? '—' }}
                             </td>
                             <td class="px-6 py-4 text-sm font-mono text-ink-soft">
-                                {{ $paciente->telefono ?? '—' }}
+                                {{ \App\Support\Telefono::legible($paciente->telefono) }}
                             </td>
                             <td class="px-6 py-4 text-center">
                                 {{-- El número también abre el historial (22/11/2026). Sin expediente
