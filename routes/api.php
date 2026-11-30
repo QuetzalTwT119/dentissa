@@ -198,17 +198,21 @@ Route::prefix('iot')->middleware('app.token')->group(function () {
     });
 });
 
-
 Route::middleware('auth:sanctum')->post('/iot/seed-historico', function () {
-    \Illuminate\Support\Facades\Artisan::call('db:seed', [
-        '--class' => 'Database\\Seeders\\IotHistoricoSeeder',
-        '--force' => true,
-    ]);
-
-    return response()->json([
-        'ok' => true,
-        'aperturas' => \App\Models\IotAperturaPuerta::count(),
-        'sesiones' => \App\Models\IotSesionAsiento::count(),
-        'auditoria' => \App\Models\IotAuditoriaStaff::count(),
-    ]);
+    try {
+        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+        (new \Database\Seeders\IotHistoricoSeeder())->run();
+        return response()->json([
+            'ok' => true,
+            'aperturas' => \App\Models\IotAperturaPuerta::count(),
+            'sesiones' => \App\Models\IotSesionAsiento::count(),
+            'auditoria' => \App\Models\IotAuditoriaStaff::count(),
+        ]);
+    } catch (\Throwable $e) {
+        return response()->json([
+            'ok' => false,
+            'error' => $e->getMessage(),
+            'linea' => $e->getFile() . ':' . $e->getLine(),
+        ], 500);
+    }
 });
