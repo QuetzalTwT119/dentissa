@@ -139,19 +139,51 @@ class PaseCitaTest extends TestCase
         $this->assertDatabaseCount('iot_aperturas_puerta', 1);
     }
 
-    public function test_la_pagina_y_la_imagen_exigen_enlace_firmado(): void
+    public function test_la_imagen_exige_enlace_firmado_y_la_pagina_ya_no_existe(): void
     {
-        $this->get("/cita/{$this->cita->id}/pase")->assertForbidden();
+        $this->get("/cita/{$this->cita->id}/pase")->assertNotFound();
         $this->get("/cita/{$this->cita->id}/pase.png")->assertForbidden();
 
-        $this->get($this->pases->url($this->cita))->assertOk()->assertSee('Tu pase de entrada')
-            ->assertSee('data:image/png;base64,', false)->assertDontSee('Limpieza Dental');
         $imagen = $this->get($this->pases->urlImagen($this->cita))->assertOk()->assertHeader('Content-Type', 'image/png');
         $this->assertSame('image/png', getimagesizefromstring($imagen->getContent())['mime']);
 
         $this->cita->update(['estado' => EstadoCita::Cancelada]);
-        $this->get($this->pases->url($this->cita))->assertOk()->assertSee('ya no está activo')->assertDontSee('data:image/png', false);
         $this->get($this->pases->urlImagen($this->cita))->assertNotFound();
+    }
+
+    public function test_otro_dispositivo_ve_la_entrada_en_cuanto_ocurre(): void
+    {
+        Carbon::setTestNow('2030-01-10 09:00:00');
+        // La app ya consultaba (queda en caché) antes de que entrara el paciente.
+        $this->withToken($this->token)->getJson('/api/iot/estado')->assertOk()->assertJsonPath('entradas_qr_paciente_hoy', 0);
+
+        $this->escanear($this->pases->codigo($this->cita))->assertOk();
+        $this->withToken($this->token)->getJson('/api/iot/estado')->assertOk()
+            ->assertJsonPath('entradas_qr_paciente_hoy', 1)
+            ->assertJsonPath('ultimas_entradas.0.nombre', 'Ana Prueba')
+            ->assertJsonPath('ultimas_entradas.0.origen', 'QR_PACIENTE');
+
+        Carbon::setTestNow('2030-01-11 09:00:00');
+        $this->withToken($this->token)->getJson('/api/iot/estado')->assertJsonPath('entradas_qr_paciente_hoy', 0)->assertJsonPath('ultimas_entradas', []);
+    }
+
+    public function test_tambien_cuenta_el_boton_y_el_qr_del_personal_pero_no_un_rechazo(): void
+    {
+        Carbon::setTestNow('2030-01-10 09:00:00');
+        $usuario = User::where('app_token', hash('sha256', $this->token))->sole();
+        $minuto = intdiv(time(), 60);
+        $firma = str_pad(strtoupper(dechex(($usuario->id * 7919 + $minuto * 104729) & 0xFFFFFFFF)), 8, '0', STR_PAD_LEFT);
+
+        $this->escanear('DESCONOCIDO')->assertStatus(422);
+        $this->escanear('MANUAL_APP')->assertOk();
+        $this->escanear("DENTISSA-STAFF:{$usuario->id}:ASISTENTE:{$minuto}:{$firma}")->assertOk();
+
+        $this->withToken($this->token)->getJson('/api/iot/estado')
+            ->assertJsonPath('entradas_qr_paciente_hoy', 0)
+            ->assertJsonPath('entradas_qr_staff_hoy', 1)
+            ->assertJsonPath('aperturas_manual_app_hoy', 1);
+        $this->assertDatabaseCount('iot_aperturas_puerta', 2);
+        $this->assertDatabaseHas('iot_auditoria_staff', ['categoria' => 'APP_MANUAL', 'origen' => 'MANUAL']);
     }
 
     public function test_llega_por_whatsapp_con_imagen_y_tambien_por_correo(): void
@@ -198,7 +230,11 @@ class PaseCitaTest extends TestCase
             $enviado = Mail::to('ana@example.test')->send($correo)->getOriginalMessage();
             $adjuntos = $enviado->getAttachments();
 
-            $this->assertCount(1, $adjuntos);
+            // Uno incrustado y otro como archivo, más la versión de texto.
+            $this->assertCount(2, $adjuntos);
+            $this->assertContains('codigo-qr-dentissa.png', array_map(fn ($a) => $a->getFilename(), $adjuntos));
+            $this->assertStringContainsString('codigo-qr-dentissa.png', $enviado->getTextBody());
+            $this->assertStringNotContainsString('/pase', $enviado->getHtmlBody());
             $this->assertSame('image', $adjuntos[0]->getMediaType());
             $this->assertSame($this->pases->png($this->cita), $adjuntos[0]->getBody());
             $this->assertStringContainsString('cid:', $enviado->getHtmlBody());

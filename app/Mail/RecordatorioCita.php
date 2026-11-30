@@ -3,9 +3,11 @@
 namespace App\Mail;
 
 use App\Models\Cita;
+use App\Services\PaseCitaService;
 use App\Services\RespuestaRecordatorioService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -35,6 +37,7 @@ class RecordatorioCita extends Mailable
     {
         return new Content(
             view: 'emails.recordatorio-cita',
+            text: 'emails.recordatorio-cita-texto',
             with: ['enlaces' => self::enlaces($this->cita)],
         );
     }
@@ -63,5 +66,20 @@ class RecordatorioCita extends Mailable
             $cita->fecha_hora->copy()->addDay(),
             ['cita' => $cita->id, 'accion' => $accion],
         );
+    }
+
+    /**
+     * El QR va también como archivo adjunto: en «no deseado» Gmail no muestra
+     * las imágenes, pero el adjunto sí se puede abrir.
+     *
+     * @return array<int, Attachment>
+     */
+    public function attachments(): array
+    {
+        $pases = app(PaseCitaService::class);
+
+        return $pases->vigente($this->cita)
+            ? [Attachment::fromData(fn () => $pases->png($this->cita), 'codigo-qr-dentissa.png')->withMime('image/png')]
+            : [];
     }
 }

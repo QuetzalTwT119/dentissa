@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AppAuthController;
+use App\Services\EntradasPuertaService;
 use App\Services\PaseCitaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -71,6 +72,7 @@ Route::prefix('iot')->middleware('app.token')->group(function () {
         }
 
         return response()->json([
+            ...app(EntradasPuertaService::class)->resumenHoy(),
             'esp32_en_linea' => Cache::has('esp32_en_linea'),
             'asientos' => $asientos,
             'ventiladores' => Cache::get('iot_ventiladores_estado', []),
@@ -183,21 +185,6 @@ Route::prefix('iot')->middleware('app.token')->group(function () {
 
             // Nunca se guarda ni se registra la firma: con ella se abre la puerta.
             $codigoQr = PaseCitaService::PREFIJO.$cita->id;
-            \App\Models\IotAperturaPuerta::create([
-                'origen' => 'QR_PACIENTE',
-                'codigo_qr' => $codigoQr,
-                'nombre_mostrar' => mb_substr($nombreAcceso, 0, 120),
-                'abierta_at' => now(),
-            ]);
-            \App\Models\IotAuditoriaStaff::create([
-                'usuario_nombre' => mb_substr($nombreAcceso, 0, 120),
-                'rol_etiqueta' => 'Paciente',
-                'categoria' => 'QR_PACIENTE',
-                'origen' => 'AUTOMATICO',
-                'dispositivo' => 'Puerta principal',
-                'accion' => "Entrada con el pase de la cita {$cita->id}",
-                'created_at' => now(),
-            ]);
         } elseif ($codigoQr !== 'MANUAL_APP') {
             return response()->json([
                 'ok' => false,
@@ -210,6 +197,15 @@ Route::prefix('iot')->middleware('app.token')->group(function () {
             'acceso' => $nombreAcceso,
             'codigo' => $codigoQr,
         ]);
+
+        // Toda apertura queda guardada: de aquí salen los avisos de la app, las
+        // estadísticas y la bitácora (30/11/2026; antes solo la del paciente).
+        app(EntradasPuertaService::class)->registrar(
+            $codigoQr === 'MANUAL_APP' ? 'APP_MANUAL' : ($tipoAcceso === 'PACIENTE' ? 'QR_PACIENTE' : 'QR_STAFF'),
+            $nombreAcceso,
+            $usuarioQr ?? ($codigoQr === 'MANUAL_APP' ? $request->user() : null),
+            $tipoAcceso === 'PACIENTE' ? $codigoQr : null,
+        );
 
         Cache::put('iot_abrir_puerta', true, now()->addSeconds(15));
         Cache::put('iot_luces', ['modo' => 'MANUAL_ON', 'encendido' => true], now()->addHours(12));
