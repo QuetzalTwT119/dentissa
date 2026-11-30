@@ -915,6 +915,7 @@ fórmulas. El rango rechaza fechas futuras en cliente y servidor.
 | Acciones de fila | `x-admin.acciones-fila`, `x-admin.boton-fila`, `x-admin.interruptor-estado` |
 | Tablas | `x-admin.table` (corta `.tabla-apilable` / larga `:larga="true"`) |
 | Avisos y confirmación | `x-alert`, `x-avisos-sesion`, `x-dialogo-confirmar`, `x-ayuda` |
+| Detalle del aviso y cita resaltada | flash `aviso_detalle` y `cita_resaltada` (`CitaController::avisoDeCita`) |
 | Otros | `x-marca`, `x-volver`, `x-texto-expandible`, `x-chip`, `x-icon`, `x-aviso-clinico` |
 
 ### 16.3 Reglas verificadas automáticamente

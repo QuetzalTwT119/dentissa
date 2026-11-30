@@ -19,6 +19,7 @@
 @endphp
 
 <div role="row" data-cita="{{ $cita->id }}"
+     @if (session('cita_resaltada') === $cita->id) data-cita-resaltada @endif
      @class([
          'fila-cita border-t border-line/70 first:border-t-0 last:rounded-b-3xl',
          'fila-cita-terminada' => $terminada,

@@ -996,6 +996,10 @@ if (updatesUrl) {
             document.body.append(region);
         }
 
+        // Si hay un aviso de acción arriba, el globo sale debajo para no taparlo.
+        const aviso = [...document.querySelectorAll('[data-aviso-sesion]')].pop()?.getBoundingClientRect();
+        region.style.top = aviso?.height ? `${aviso.bottom + 12}px` : '';
+
         const toast = document.createElement('a');
         toast.href = notification.url || '/notificaciones';
         toast.className = 'block rounded-2xl border border-line bg-white p-4 text-left shadow-lift transition-colors hover:border-peach-300';
@@ -1244,3 +1248,17 @@ window.addEventListener('pageshow', () => {
     // setTimeout y no requestAnimationFrame: este último no corre en pestañas en segundo plano.
     setTimeout(() => document.querySelectorAll('form').forEach(preparar), 0);
 })();
+
+// Agenda: lleva la vista a la cita que se acaba de cambiar, aunque haya quedado
+// plegada entre las atendidas (H-119). El color lo pone .fila-cita[data-cita-resaltada].
+document.addEventListener('DOMContentLoaded', () => {
+    const fila = document.querySelector('[data-cita-resaltada]');
+    if (!fila) {
+        return;
+    }
+    const plegadas = fila.closest('details');
+    if (plegadas) {
+        plegadas.open = true;
+    }
+    requestAnimationFrame(() => fila.scrollIntoView({ block: 'center' }));
+}, { once: true });
