@@ -3,7 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-    <meta name="theme-color" content="#fbf7f3">
+    {{-- 01/12/2026 (mobile-native): la barra de estado toma el color de lo que está arriba:
+         la barra de promoción si la hay, si no el encabezado blanco (antes la crema vieja). --}}
+    <meta name="theme-color" content="{{ ($ofertaBarra ?? null) ? '#a12a54' : '#ffffff' }}">
     @include('partials.favicon')
     <title>Dentissa — Odontología Integral | Dra. Melissa López N.</title>
     @include('partials.meta-compartir')

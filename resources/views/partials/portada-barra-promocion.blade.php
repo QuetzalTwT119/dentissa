@@ -22,6 +22,12 @@
                 this.texto = 'Termina en ' + (d ? d + ' d ' : '') + (d || h ? h + ' h ' : '') + min + ' min';
             },
             init() {
+                // 01/12/2026 (mobile-native): sin la barra, la primera pantalla recupera su alto
+                // (clase con-barra) y la barra de estado del celular pasa al blanco del encabezado.
+                this.$watch('visible', (v) => {
+                    document.body.classList.toggle('con-barra', v);
+                    document.querySelector('meta[name=theme-color]')?.setAttribute('content', v ? '#a12a54' : '#ffffff');
+                });
                 try { if (sessionStorage.getItem(this.clave)) { this.visible = false; return; } } catch (e) {}
                 this.actualizar();
                 setInterval(() => this.actualizar(), 30000);
@@ -32,7 +38,7 @@
             },
          }"
          x-show="visible"
-         class="relative bg-brand-700 text-white" data-barra-promocion>
+         class="relative bg-brand-700 pt-[env(safe-area-inset-top)] text-white" data-barra-promocion>
         {{-- En celular una sola línea (el nombre se corta con "…") para no empujar
              "Agendar mi cita" abajo del borde. --}}
         {{-- 01/12/2026 (casos extremos): 44 px de alto para que el enlace y la X se toquen bien. --}}
@@ -43,7 +49,7 @@
             </a>
         </div>
         <button type="button" x-on:click="cerrar()" aria-label="Cerrar aviso de promoción"
-                class="absolute right-0.5 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white">
+                class="absolute right-0.5 top-[calc(50%+env(safe-area-inset-top,0px)/2)] inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white">
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18 18 6M6 6l12 12"/></svg>
         </button>
     </div>

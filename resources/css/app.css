@@ -1408,12 +1408,14 @@ select:not([multiple]):not([size]) {
 }
 
 .portada.con-barra {
-    --alto-barra: 2.75rem;
+    --alto-barra: calc(2.75rem + env(safe-area-inset-top, 0px));
+    /* La barra ya deja el espacio de la muesca: el encabezado no lo repite. */
+    --alto-cabecera: 4.5rem;
 }
 
 @media (min-width: 640px) {
     .portada.con-barra {
-        --alto-barra: 2.75rem;
+        --alto-barra: calc(2.75rem + env(safe-area-inset-top, 0px));
     }
 }
 
@@ -1699,4 +1701,24 @@ select:not([multiple]):not([size]) {
     min-height: 2.75rem;
     align-items: center;
     margin-top: 0.25rem;
+}
+
+/*
+ * Muesca del iPhone (01/12/2026, mobile-native): con barra de promoción, ella deja el
+ * espacio de la muesca; el encabezado no lo repite mientras está sobre la foto. Al
+ * bajar (encabezado pegado arriba) o al cerrar la barra, vuelve a dejarlo.
+ */
+.portada.con-barra .portada-cabecera[data-sobre-foto] {
+    padding-top: 0;
+}
+
+/* Las tarjetas de especialidad responden al dedo, no solo al puntero. */
+.tarjeta-servicio:active {
+    transform: scale(0.99);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tarjeta-servicio:active {
+        transform: none;
+    }
 }
