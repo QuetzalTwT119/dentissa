@@ -56,6 +56,19 @@ class DemoDatosSeeder extends Seeder
     /** Marca para encontrar (y si hace falta borrar) los datos de la demo. */
     public const MARCA = 'demo.';
 
+    /**
+     * Otras formas de preguntar cada FAQ de la demo, una por renglón. Son las mismas
+     * que se pegan en el panel (Preguntas frecuentes → Otras formas de preguntar).
+     * No llevan palabras de urgencia (dolor, golpe…): esas van siempre a urgencias.
+     */
+    public const VARIANTES_FAQ = [
+        'cuenta' => "necesito crear cuenta\nnecesito registrarme\ntengo que registrarme\nhay que registrarse\nagendar sin cuenta\nagendar sin registrarme\ncrear cuenta para agendar\nnecesito usuario y contraseña\nhay que iniciar sesión\npiden registro para agendar",
+        'horario' => "a qué hora abren\na qué hora cierran\nhasta qué hora atienden\nqué días atienden\nqué días abren\nabren los sábados\natienden los sábados\nabren los domingos\natienden los domingos\nestán abiertos hoy\nhorario del consultorio",
+        'cancelar' => "cancelar mi cita\ncancelo mi cita\ncambiar mi cita\ncambio mi cita\ncambiar la fecha de mi cita\ncambiar la hora de mi cita\nmover mi cita\nreagendar mi cita\nreprogramar mi cita\nconfirmar mi cita\nno podré asistir a mi cita\nno voy a poder ir a mi cita",
+        'pago' => "aceptan tarjeta\npagar con tarjeta\npago con tarjeta\ntarjeta de crédito\ntarjeta de débito\naceptan transferencia\npagar con transferencia\naceptan efectivo\npago en efectivo\npagar en efectivo\nformas de pago\nmétodos de pago\nformas de pagar",
+        'valoracion' => "cuánto cuesta la valoración\ncuánto cuesta la consulta\ncuánto cobran la consulta\ncuánto sale la consulta\nprecio de la consulta\nprecio de la valoración\ncosto de la consulta\nla consulta tiene costo\ncobran la primera consulta\ncobran la revisión\nla valoración es gratis\nla consulta es gratis",
+    ];
+
     private const PACIENTES = [
         ['Ana', 'Ramírez Torres', '1990-03-14', 'femenino', 'Contadora', 'O+'],
         ['Luis', 'Hernández Mora', '1985-07-22', 'masculino', 'Ingeniero civil', 'A+'],
@@ -402,12 +415,16 @@ class DemoDatosSeeder extends Seeder
         }
 
         if (PreguntaFrecuente::count() === 0) {
+            // 01/12/2026: las variantes van una frase por renglón (así las lee el bot).
+            // Antes eran palabras sueltas separadas por comas y casi no ayudaban.
+            // Frases cortas: el bot pide al menos dos palabras en común y un parecido
+            // alto, así que cada renglón cubre una forma distinta de preguntar.
             $faq = [
-                ['¿Necesito cuenta para agendar?', 'No. Eliges tratamiento, fecha y hora, dejas tus datos y listo.', 'cuenta, registrarme, usuario'],
-                ['¿Cuál es el horario de atención?', 'De lunes a viernes de 8:00 a 18:00 y sábados de 9:00 a 14:00.', 'horario, hora, abren, cierran, sábado'],
-                ['¿Cómo cancelo o cambio mi cita?', 'Desde el recordatorio de WhatsApp puedes confirmar, cancelar o pedir otro horario con un toque.', 'cancelar, cambiar, reagendar, mover'],
-                ['¿Qué formas de pago aceptan?', 'Efectivo, tarjeta y transferencia.', 'pago, tarjeta, efectivo, transferencia'],
-                ['¿La valoración tiene costo?', 'Sí, la valoración cuesta $300 e incluye la revisión completa y tu plan de tratamiento.', 'valoración, revisión, costo, precio'],
+                ['¿Necesito cuenta para agendar?', 'No. Eliges tratamiento, fecha y hora, dejas tus datos y listo.', self::VARIANTES_FAQ['cuenta']],
+                ['¿Cuál es el horario de atención?', 'De lunes a viernes de 8:00 a 18:00 y sábados de 9:00 a 14:00.', self::VARIANTES_FAQ['horario']],
+                ['¿Cómo cancelo o cambio mi cita?', 'Desde el recordatorio de WhatsApp puedes confirmar, cancelar o pedir otro horario con un toque.', self::VARIANTES_FAQ['cancelar']],
+                ['¿Qué formas de pago aceptan?', 'Efectivo, tarjeta y transferencia.', self::VARIANTES_FAQ['pago']],
+                ['¿La valoración tiene costo?', 'Sí, la valoración cuesta $300 e incluye la revisión completa y tu plan de tratamiento.', self::VARIANTES_FAQ['valoracion']],
             ];
             foreach ($faq as $i => [$pregunta, $respuesta, $variantes]) {
                 PreguntaFrecuente::create(['pregunta' => $pregunta, 'respuesta' => $respuesta, 'variantes' => $variantes, 'activa' => true, 'orden' => $i + 1]);

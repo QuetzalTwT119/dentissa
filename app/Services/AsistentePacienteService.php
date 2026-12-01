@@ -168,7 +168,10 @@ class AsistentePacienteService
     /** @return array<int, string> */
     private function palabras(string $texto): array
     {
-        $comunes = ['a', 'al', 'algo', 'con', 'como', 'cual', 'cuales', 'cuando', 'cuanto', 'de', 'decir', 'del', 'dices', 'dime', 'donde', 'el', 'en', 'es', 'esta', 'este', 'esto', 'hay', 'la', 'las', 'lo', 'los', 'me', 'mi', 'para', 'por', 'puede', 'pueden', 'puedo', 'que', 'quiero', 'saber', 'se', 'ser', 'su', 'tiene', 'tienen', 'un', 'una', 'y'];
+        $comunes = ['a', 'al', 'algo', 'con', 'como', 'cual', 'cuales', 'cuando', 'cuanto', 'de', 'decir', 'del', 'dices', 'dime', 'donde', 'el', 'en', 'es', 'esta', 'este', 'esto', 'hay', 'la', 'las', 'lo', 'los', 'me', 'mi', 'para', 'por', 'puede', 'pueden', 'puedo', 'que', 'quiero', 'saber', 'se', 'ser', 'su', 'tiene', 'tienen', 'un', 'una', 'y',
+            // 01/12/2026: saludos y cortesía. «Hola, buenas tardes, ¿aceptan tarjeta?»
+            // no encontraba respuesta porque estas palabras bajaban el parecido.
+            'hola', 'buenas', 'buenos', 'tardes', 'noches', 'quisiera', 'gracias', 'favor', 'disculpe', 'oiga', 'saludos', 'usted', 'ustedes'];
 
         return collect(preg_split('/[^a-z0-9]+/', Str::ascii(Str::lower($texto))))
             ->filter(fn (?string $palabra) => $palabra && strlen($palabra) >= 3 && ! in_array($palabra, $comunes, true))
