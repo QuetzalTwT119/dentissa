@@ -51,6 +51,7 @@ use App\Models\Oferta;
 use App\Models\PreguntaFrecuente;
 use App\Models\Servicio;
 use App\Models\Testimonio;
+use App\Models\Tratamiento;
 use App\Services\RespuestaRecordatorioService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -166,6 +167,8 @@ Route::get('/', function () {
         'estadoConsultorio' => HorarioAtencion::estadoActual(),
         // El pie muestra el horario configurado en Panel › Horarios (antes decía "por confirmar").
         'horarioSemanal' => HorarioAtencion::lineasSemanales(),
+        // 01/12/2026: con horarios distintos por día, la primera pantalla dice solo el de hoy.
+        'horarioHoy' => HorarioAtencion::where('abierto', true)->where('dia_semana', now()->dayOfWeek)->first(['hora_apertura', 'hora_cierre']),
         // Con sus tratamientos activos: la portada dice cuáles se agendan en línea y cuáles por teléfono.
         'servicios' => Servicio::where('activo', true)
             ->with(['tratamientos' => fn ($q) => $q->where('activo', true)->orderBy('servicios_tratamientos.orden')])
@@ -202,6 +205,10 @@ Route::get('/', function () {
         // se atienden a la vez, para que la portada diga lo que de verdad pasa.
         'fotoInicio' => DatosConsultorio::fotoInicio(),
         'pacientesALaVez' => (int) (HorarioAtencion::where('abierto', true)->max('capacidad_simultanea') ?: 1),
+        // 01/12/2026: la primera pantalla dice cuánto dura la valoración, tomada del
+        // catálogo (Tratamientos). Si no existe o está apagada, no se muestra.
+        // También abre la agenda con la valoración elegida ("¿No sabes cuál elegir?").
+        'valoracion' => Tratamiento::where('activo', true)->where('nombre', 'Valoración')->first(['id', 'duracion_estimada']),
     ]);
 });
 

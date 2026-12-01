@@ -357,19 +357,33 @@ línea. Sus secciones, en orden de aparición, son las siguientes.
 
 ### 5.1 Bienvenida
 
-- Fotografía principal (a la derecha en computadora y arriba en el celular) y el mensaje
-  «Una consulta sin prisas, explicada paso a paso».
-- **Agendar mi valoración**: abre la agenda en línea.
-- **¿Prefieres llamar?**: muestra el teléfono del consultorio; en el celular, permite
-  marcarlo directamente.
+- Fotografía del consultorio a toda la pantalla con el nombre de la doctora como título
+  («Dra. Melissa López N.») y la línea «Odontología integral en [ciudad]. Agenda en línea o
+  por teléfono.». En el celular la foto va arriba y el texto debajo. La foto de fábrica es
+  de catálogo; la real se sube en **Sitio web → Galería**.
+- **Agendar cita**: abre la agenda en línea.
+- **Llamar · [teléfono]**: en el celular marca directamente al consultorio.
 - Indicador de disponibilidad, por ejemplo «Abierto hoy hasta las 18:00» o «Cerrado ahora
   · abre el lunes a las 8:00». Se calcula con la hora local de la clínica a partir de
   **Horarios de atención**, por lo que cualquier cambio de horario se refleja de inmediato.
+- **Franja de datos** (fondo rosa, debajo de la foto), visible sin bajar en computadora:
+  - **Primera valoración**: duración del tratamiento «Valoración» de **Catálogo →
+    Tratamientos**; si se desactiva, no aparece.
+  - **Horario**: el de **Horarios de atención**. Si todos los días abiertos tienen el mismo
+    horario se muestra completo; si son distintos, se muestra el de hoy con el enlace
+    **Ver toda la semana** (lleva al pie). Sin horarios configurados no aparece.
+  - **Dirección**: la de **Configuración → Datos del consultorio**; lleva a «Dónde estamos».
+  - **Un paciente a la vez**: solo cuando la agenda atiende a una persona por horario.
 
 ### 5.2 Tratamientos
 
-La sección **Tratamientos para tu salud y armonía** muestra las especialidades activas en
-un carrusel de tarjetas con fotografía:
+La sección **Tratamientos** muestra las especialidades activas en tarjetas con la foto
+arriba y el texto debajo. Con una o dos especialidades, el título va a la izquierda y las
+tarjetas a la derecha; con tres o más, se muestran en un carrusel:
+
+- **¿No sabes cuál elegir?**: ofrece agendar la valoración (con su duración) y abre la
+  agenda con ese tratamiento ya elegido. Solo aparece si «Valoración» está activa en el
+  catálogo.
 
 - Cada tarjeta indica **Agenda en línea** (la especialidad tiene tratamientos activos y, al
   pulsarla, abre la agenda con esa especialidad seleccionada) o **Agenda por teléfono**
@@ -385,11 +399,14 @@ un carrusel de tarjetas con fotografía:
 - **Tu primera visita** explica el proceso en tres pasos: elegir horario, recibir la
   confirmación y el recordatorio por WhatsApp, y acudir a la primera consulta con la
   historia clínica.
-- **La clínica** muestra la misión y la visión capturadas en **Configuración → Datos del
-  consultorio**; si se borran, se restablece el texto predeterminado.
-- **El consultorio** (antes «Instalaciones» en el menú) muestra las fotografías activas de
-  **Sitio web → Galería**, en su orden. Si no existe ninguna, se presentan dos
-  ilustraciones informativas: «Un paciente a la vez» (o «Citas con hora exacta» cuando se
+- **Cómo te atiende la doctora** (menú «La doctora») presenta tres compromisos numerados
+  (expediente privado, instrumental estéril abierto frente al paciente, cita a tiempo) y
+  la misión y la visión capturadas en **Configuración → Datos del consultorio**; si se
+  borran, se restablece el texto predeterminado.
+- **El consultorio** muestra las fotografías activas de **Sitio web → Galería**, en su
+  orden, con su título y hasta tres líneas de descripción debajo. Si una foto se borró
+  del servidor, queda un recuadro de color en su lugar. Si no existe ninguna, se presentan
+  dos tarjetas informativas: «Un paciente a la vez» (o «Citas con hora exacta» cuando se
   atiende a más de un paciente por horario) y «Te avisamos un día antes».
 
 ### 5.4 Ofertas, casos y testimonios
@@ -401,7 +418,7 @@ un carrusel de tarjetas con fotografía:
   especialidad; el enlace puede compartirse, incluso filtrado.
 - **Casos antes y después**: casos activos con fotografía de **Sitio web → Casos**. La
   primera imagen se presenta como «Antes» y la segunda como «Después».
-- **Testimonios**: opiniones aprobadas por la clínica. El paciente puede enviar la suya
+- **Opiniones de pacientes**: opiniones aprobadas por la clínica. El paciente puede enviar la suya
   desde **Comparte tu experiencia**: el formulario aparece al pulsar **Escribir mi opinión**
   y el paciente se identifica con el teléfono o el correo con el que agendó. Si el envío
   tiene errores, la página regresa con el formulario ya abierto y los errores marcados.
@@ -410,7 +427,7 @@ un carrusel de tarjetas con fotografía:
 
 - **Preguntas frecuentes**: se muestran las activas; al pulsar una pregunta se despliega
   su respuesta.
-- **Ubicación**: dirección del consultorio con mapa de Google. **Cómo llegar** abre la ruta
+- **Dónde estamos**: dirección del consultorio con mapa de Google. **Cómo llegar** abre la ruta
   en Google Maps y **Escribir por WhatsApp** abre la conversación. Si además se captura el
   **Nombre del negocio en Google Maps**, el mapa y **Cómo llegar** abren la ficha del
   consultorio (con su fotografía, horario y teléfono) en lugar de un punto en la calle. Si
@@ -440,11 +457,16 @@ un carrusel de tarjetas con fotografía:
 - Si la página estuvo abierta mucho tiempo, el asistente pide recargarla y muestra el botón
   **Recargar página**. Si se envían más de 30 mensajes en un minuto, pide esperar un minuto.
 
+- **Agenda tu cita** (banda rosa al final): **Elegir fecha y horario** abre la agenda y
+  **Llamar** marca al consultorio.
+
 ### 5.6 Navegación del portal
 
 Los enlaces **Inicio**, **Tratamientos**, **La doctora**, **El consultorio**,
 **Testimonios** y **Contacto** desplazan la página hasta la sección correspondiente sin
-recargarla, y el enlace de la sección visible se resalta automáticamente.
+recargarla, y el enlace de la sección visible se resalta automáticamente. En computadora
+(1024 px o más) se ven en la barra superior; en tableta y celular, en el menú **☰**. Sobre
+la foto de inicio la barra es transparente y se vuelve blanca al bajar.
 
 > El portal no crea citas por sí mismo. Teléfonos, correos, horarios, calificaciones y
 > testimonios solo deben publicarse una vez que la clínica los haya verificado y aprobado.

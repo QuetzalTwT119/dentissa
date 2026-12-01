@@ -22,6 +22,7 @@ class CasosExtremosController extends Controller
         'agendar' => 'Agendar cita',
         'confirmacion' => 'Confirmación',
         'dashboard' => 'Panel',
+        'portada' => 'Portada',
     ];
 
     public function __invoke(Request $request, string $pantalla): Response
@@ -56,6 +57,13 @@ class CasosExtremosController extends Controller
                 ]);
             })(),
             'dashboard' => view('dashboard'),
+            // 01/12/2026: portada pública con los datos de la ruta "/" armados en memoria.
+            'portada' => (function () use ($conjunto) {
+                // Como la ve un visitante: sin el usuario en memoria (no cierra ninguna sesión).
+                Auth::guard()->forgetUser();
+
+                return view('welcome', CasosExtremos::portada($conjunto));
+            })(),
         };
 
         $html = $vista->render();

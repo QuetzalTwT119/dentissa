@@ -14,7 +14,9 @@ class TipografiaEstableTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertDontSee('fonts.bunny.net', false)
-            ->assertSee('/fonts/figtree-latin-400-normal.woff2', false)
+            // 01/12/2026 (dirección "Retrato"): la portada usa Schibsted Grotesk local (antes Figtree).
+            ->assertSee('/fonts/schibsted-grotesk-latin-400-normal.woff2', false)
+            ->assertDontSee('fonts.googleapis.com', false)
             ->assertSee('/fonts/fraunces-latin-500-italic.woff2', false);
     }
 }

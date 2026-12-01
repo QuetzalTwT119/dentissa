@@ -1320,3 +1320,435 @@ select:not([multiple]):not([size]) {
         @apply outline-none ring-2 ring-brand-300 ring-offset-2;
     }
 }
+
+/* ==========================================================================
+ * Sitio público · dirección "Retrato" (01/12/2026)
+ * La portada deja la receta "bienestar" (Fraunces + crema + salvia) por una
+ * sola grotesca, tinta casi negra y el rosa de marca. Todo va bajo .portada:
+ * el panel interno no cambia.
+ * Schibsted Grotesk: SIL Open Font License 1.1 (public/fonts/schibsted-grotesk-OFL.txt).
+ * ========================================================================== */
+@font-face {
+    font-family: 'Schibsted Grotesk';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/schibsted-grotesk-latin-400-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Schibsted Grotesk';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/schibsted-grotesk-latin-ext-400-normal.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'Schibsted Grotesk';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('/fonts/schibsted-grotesk-latin-500-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Schibsted Grotesk';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('/fonts/schibsted-grotesk-latin-ext-500-normal.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'Schibsted Grotesk';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('/fonts/schibsted-grotesk-latin-700-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Schibsted Grotesk';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('/fonts/schibsted-grotesk-latin-ext-700-normal.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'Schibsted Grotesk';
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url('/fonts/schibsted-grotesk-latin-800-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Schibsted Grotesk';
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url('/fonts/schibsted-grotesk-latin-ext-800-normal.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Base: una sola familia; títulos en 700 con letras juntas (sin serif ni cursiva). */
+.portada {
+    font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --alto-barra: 0px;
+    --alto-cabecera: calc(4.5rem + env(safe-area-inset-top));
+}
+
+.portada.con-barra {
+    --alto-barra: calc(2.75rem + env(safe-area-inset-top, 0px));
+    /* La barra ya deja el espacio de la muesca: el encabezado no lo repite. */
+    --alto-cabecera: 4.5rem;
+}
+
+@media (min-width: 640px) {
+    .portada.con-barra {
+        --alto-barra: calc(2.75rem + env(safe-area-inset-top, 0px));
+    }
+}
+
+.portada h1,
+.portada h2,
+.portada h3 {
+    font-family: inherit;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+
+/*
+ * Botones del sitio público: planos (sin el brillo rosa de antes), 48 px de
+ * alto, cambian de tono al pasar el puntero y se hunden al pulsar.
+ * #c13866 con texto blanco: 5.2:1 (AA).
+ */
+.p-boton {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0 1.5rem;
+    border-radius: 9999px;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: #fff;
+    background-color: #c13866;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 160ms var(--ease-out);
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.p-boton--borde {
+    color: inherit;
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .p-boton:hover {
+        background-color: #a12a54;
+    }
+
+    .p-boton--borde:hover {
+        background-color: rgb(255 255 255 / 0.12);
+    }
+}
+
+.p-boton:active {
+    transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .p-boton:active {
+        transform: none;
+    }
+}
+
+/*
+ * Encabezado: sólido (blanco translúcido) en toda la página; transparente con
+ * texto blanco mientras está sobre la foto de la primera pantalla. Alpine pone
+ * o quita data-sobre-foto al desplazarse (welcome.blade.php).
+ */
+.portada-cabecera {
+    background-color: rgb(255 255 255 / 0.96);
+    border-bottom: 1px solid rgb(var(--c-line));
+    transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+    .portada-cabecera:not([data-sobre-foto]) {
+        background-color: rgb(255 255 255 / 0.85);
+        backdrop-filter: blur(12px);
+    }
+}
+
+.portada-cabecera[data-sobre-foto] {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.portada-cabecera[data-sobre-foto] .landing-nav-link,
+.portada-cabecera[data-sobre-foto] [data-acceso-personal] {
+    color: rgb(255 255 255 / 0.9);
+}
+
+.portada-cabecera[data-sobre-foto] .landing-nav-link:hover,
+.portada-cabecera[data-sobre-foto] .landing-nav-link[aria-current='location'],
+.portada-cabecera[data-sobre-foto] [data-acceso-personal]:hover {
+    color: #fff;
+}
+
+.portada-cabecera[data-sobre-foto] .landing-nav-link::after {
+    background-color: #fff;
+}
+
+.portada-cabecera[data-sobre-foto] [data-marca] .firma,
+.portada-cabecera[data-sobre-foto] [data-marca] .text-muted {
+    color: #fff;
+}
+
+.portada-cabecera[data-sobre-foto] .p-circulo {
+    color: #fff;
+    background-color: rgb(255 255 255 / 0.12);
+    border-color: rgb(255 255 255 / 0.45);
+}
+
+/*
+ * Primera pantalla. En celular (< 640 px) la foto ocupa la mitad de arriba,
+ * limpia, y el nombre con los botones van debajo sobre blanco: así nada tapa
+ * la cara ni hace falta un velo oscuro (01/12/2026, el usuario la vio muy
+ * oscura). Desde 640 px la foto llena la pantalla bajo el encabezado
+ * transparente y el texto va encima. En escritorio todo cabe sin desplazarse:
+ * nombre, botones, horario, dirección, teléfono y valoración.
+ */
+.portada-inicio {
+    margin-top: calc(var(--alto-cabecera) * -1);
+}
+
+.portada-inicio__marco {
+    position: relative;
+    height: max(18rem, 50svh);
+}
+
+@media (min-width: 640px) {
+    .portada-inicio__marco {
+        position: absolute;
+        inset: 0;
+        z-index: -10;
+        height: auto;
+    }
+
+    .portada-inicio__foto {
+        min-height: calc(100svh - var(--alto-barra));
+    }
+}
+
+@media (min-width: 1024px) {
+    .portada-inicio {
+        min-height: calc(100svh - var(--alto-barra));
+    }
+
+    .portada-inicio__foto {
+        min-height: 0;
+    }
+}
+
+/*
+ * Velo: lo justo para leer el texto blanco sin apagar la foto. En celular solo
+ * arriba (el menú). De 640 a 1023 px el texto va abajo: velo en la mitad
+ * inferior. Desde 1024 px el texto va a la izquierda: velo lateral y la mitad
+ * derecha (las personas) queda con su luz.
+ */
+.portada-inicio__velo {
+    background: linear-gradient(to bottom, rgb(22 19 20 / 0.45) 0%, rgb(22 19 20 / 0) 40%);
+}
+
+@media (min-width: 640px) {
+    .portada-inicio__velo {
+        background:
+            linear-gradient(to bottom, rgb(22 19 20 / 0.4) 0%, rgb(22 19 20 / 0) 18%),
+            linear-gradient(to top, rgb(22 19 20 / 0.8) 0%, rgb(22 19 20 / 0.55) 30%, rgb(22 19 20 / 0) 58%);
+    }
+}
+
+@media (min-width: 1024px) {
+    .portada-inicio__velo {
+        background:
+            linear-gradient(to bottom, rgb(22 19 20 / 0.4) 0%, rgb(22 19 20 / 0) 18%),
+            linear-gradient(to right, rgb(22 19 20 / 0.72) 0%, rgb(22 19 20 / 0.5) 32%, rgb(22 19 20 / 0) 58%),
+            linear-gradient(to top, rgb(22 19 20 / 0.3) 0%, rgb(22 19 20 / 0) 30%);
+    }
+}
+
+.portada-nombre {
+    font-size: clamp(2.75rem, min(1.4rem + 6vw, 12svh), 7rem);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+    font-weight: 800;
+}
+
+/* El botón de borde sobre fondo claro (menú del celular) se oscurece apenas al pasar. */
+@media (hover: hover) and (pointer: fine) {
+    .portada-cabecera .p-boton--borde:hover {
+        background-color: rgb(22 19 20 / 0.05);
+    }
+}
+
+/*
+ * Carrusel de Tratamientos (01/12/2026): la foto va arriba (4:3) y el texto
+ * abajo, así que las flechas se centran en la foto y no en toda la tarjeta.
+ * La altura de la foto sale del ancho del carrusel (unidades cqw).
+ */
+.carrusel-portada {
+    container-type: inline-size;
+}
+
+.carrusel-portada .carrusel-flecha {
+    top: calc(0.25rem + 82cqw * 0.375);
+}
+
+@media (min-width: 640px) {
+    .carrusel-portada .carrusel-flecha {
+        top: calc(0.25rem + (100cqw - 1rem) / 2 * 0.375);
+    }
+}
+
+@media (min-width: 1024px) {
+    .carrusel-portada .carrusel-flecha {
+        top: calc(0.25rem + (100cqw - 2rem) / 3 * 0.375);
+    }
+
+    .carrusel-portada:has(.carrusel-pista--pocas) .carrusel-flecha {
+        top: calc(0.25rem + (100cqw - 1rem) / 2 * 0.375);
+    }
+}
+
+/*
+ * Tarjeta de especialidad (01/12/2026): borde suave; al pasar el puntero sube 2 px
+ * y el borde se oscurece. El carrusel recorta con overflow, así que la pista deja
+ * 4 px arriba para que la tarjeta no se corte al subir.
+ */
+.tarjeta-servicio {
+    transition: border-color 150ms ease, transform 200ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .tarjeta-servicio:hover {
+        border-color: rgb(var(--c-field));
+        transform: translateY(-2px);
+    }
+
+    /* Botón de borde sobre fondo blanco: se oscurece apenas. */
+    .portada .p-boton--borde.text-tinta:hover {
+        background-color: rgb(22 19 20 / 0.05);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tarjeta-servicio:hover {
+        transform: none;
+    }
+}
+
+/*
+ * Ritmo de color de la portada (01/12/2026): las secciones alternan blanco y rosa
+ * muy claro, pero varias solo aparecen si hay contenido (promociones, casos,
+ * preguntas). Cuando dos seguidas quedan del mismo color, una línea fina las separa.
+ */
+.portada main > section:not(.bg-brand-50):not(#inicio):not(#agendar) + section:not(.bg-brand-50):not(#agendar) {
+    border-top: 1px solid rgb(var(--c-line));
+}
+
+.portada main > section.bg-brand-50 + section.bg-brand-50 {
+    border-top: 1px solid #fbe1e8;
+}
+
+/*
+ * La última sección antes del cierre "Agendar" (Dónde estamos, o Preguntas si no
+ * hay dirección) solo tenía espacio arriba: el cierre era una tarjeta con margen.
+ * Ahora el cierre es una banda a todo el ancho, así que le damos aire abajo.
+ */
+.portada main > section:has(+ #agendar) {
+    padding-bottom: 5rem;
+}
+
+@media (min-width: 1024px) {
+    .portada main > section:has(+ #agendar) {
+        padding-bottom: 7rem;
+    }
+}
+
+/*
+ * «Leer completo» de las opiniones (01/12/2026, casos extremos): el componente
+ * x-texto-expandible también se usa en el panel, que no cambia; aquí, en la portada,
+ * el botón llega a 44 px de alto para tocarlo bien en el celular.
+ */
+.portada [data-testimonio-publico] blockquote button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    margin-top: 0.25rem;
+}
+
+/*
+ * Muesca del iPhone (01/12/2026, mobile-native): con barra de promoción, ella deja el
+ * espacio de la muesca; el encabezado no lo repite mientras está sobre la foto. Al
+ * bajar (encabezado pegado arriba) o al cerrar la barra, vuelve a dejarlo.
+ */
+.portada.con-barra .portada-cabecera[data-sobre-foto] {
+    padding-top: 0;
+}
+
+/* Las tarjetas de especialidad responden al dedo, no solo al puntero. */
+.tarjeta-servicio:active {
+    transform: scale(0.99);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tarjeta-servicio:active {
+        transform: none;
+    }
+}
+
+/*
+ * Acabado (01/12/2026, emil-design-eng).
+ * El anillo de foco rosa (#d75078) casi no se ve sobre el rosa del cierre ni sobre la
+ * foto: ahí va blanco. En el resto de la portada sigue rosa (3.3:1 sobre el pie).
+ */
+.portada #agendar :focus-visible,
+.portada-cabecera[data-sobre-foto] :focus-visible {
+    outline-color: #fff;
+}
+
+@media (min-width: 640px) {
+    .portada-inicio__foto :focus-visible {
+        outline-color: #fff;
+    }
+}
+
+/* Al pulsar una tarjeta con el mouse conserva la subida del hover y solo se hunde un poco
+   (antes el :active quitaba la subida y la tarjeta saltaba 2 px). */
+@media (hover: hover) and (pointer: fine) {
+    .tarjeta-servicio:hover:active {
+        transform: translateY(-2px) scale(0.99);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tarjeta-servicio:hover:active {
+        transform: none;
+    }
+}
