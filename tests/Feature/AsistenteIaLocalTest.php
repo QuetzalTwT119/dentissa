@@ -308,7 +308,8 @@ class AsistenteIaLocalTest extends TestCase
         ])->assertOk()
             ->assertJsonPath('encontrada', false)
             ->assertJsonPath('accion', null)
-            ->assertJsonFragment(['respuesta' => "Claro. ¿Qué tipo de atención necesitas?\n\n\n\nSi quieres salir, escribe \"cancelar\"."]);
+            ->assertJsonPath('respuesta', fn (string $respuesta) => str_starts_with($respuesta, \App\Services\AsistenteAgendaService::INICIO_BUSQUEDA)
+                && str_ends_with($respuesta, "Si quieres salir, escribe \"cancelar\"."));
 
         Http::assertNothingSent();
     }

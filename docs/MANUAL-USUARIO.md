@@ -1214,7 +1214,10 @@ inferior derecha de la portada, la agenda pública y las páginas del portal.
 - Consulta horarios: el paciente indica que busca una cita, elige servicio y tratamiento y
   proporciona una fecha en alguno de los formatos `hoy`, `mañana`, `DD/MM/AAAA`,
   `DD-MM-AAAA` o `AAAA-MM-DD`. El asistente muestra los horarios disponibles, pero la
-  reserva se confirma en **Agendar cita**.
+  reserva se confirma en **Agendar cita**. Al empezar, el asistente responde «Sí, te ayudo
+  a encontrar un horario libre», explica que primero necesita saber la especialidad y, si
+  existe una especialidad general (por ejemplo **Odontología General**), la sugiere a quien
+  no sabe cuál elegir.
 - Ante preguntas sobre el horario de atención, responde con el horario configurado; una
   pregunta frecuente aprobada sobre el tema tiene prioridad.
 - Durante una búsqueda, la palabra **cancelar** (o **salir**) la termina. La búsqueda vence
