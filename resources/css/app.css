@@ -1722,3 +1722,33 @@ select:not([multiple]):not([size]) {
         transform: none;
     }
 }
+
+/*
+ * Acabado (01/12/2026, emil-design-eng).
+ * El anillo de foco rosa (#d75078) casi no se ve sobre el rosa del cierre ni sobre la
+ * foto: ahí va blanco. En el resto de la portada sigue rosa (3.3:1 sobre el pie).
+ */
+.portada #agendar :focus-visible,
+.portada-cabecera[data-sobre-foto] :focus-visible {
+    outline-color: #fff;
+}
+
+@media (min-width: 640px) {
+    .portada-inicio__foto :focus-visible {
+        outline-color: #fff;
+    }
+}
+
+/* Al pulsar una tarjeta con el mouse conserva la subida del hover y solo se hunde un poco
+   (antes el :active quitaba la subida y la tarjeta saltaba 2 px). */
+@media (hover: hover) and (pointer: fine) {
+    .tarjeta-servicio:hover:active {
+        transform: translateY(-2px) scale(0.99);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tarjeta-servicio:hover:active {
+        transform: none;
+    }
+}

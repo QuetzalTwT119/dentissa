@@ -96,7 +96,7 @@
                         class="p-boton p-boton--borde mt-5 w-full text-tinta sm:w-auto" data-abrir-testimonio>
                     Escribir mi opinión
                 </button>
-                <form id="formulario-testimonio" x-show="abierto" @unless ($errors->testimonio->any()) x-cloak @endunless method="POST" action="{{ route('testimonios.publico.store') }}" class="mt-5 space-y-5" data-formulario-testimonio>
+                <form id="formulario-testimonio" x-show="abierto" @unless ($errors->testimonio->any()) x-cloak @endunless method="POST" action="{{ route('testimonios.publico.store') }}" class="mt-5 space-y-5" x-transition.opacity.duration.200ms data-formulario-testimonio>
                     @csrf
                     {{-- Trampa para robots: invisible para personas. --}}
                     <div class="absolute -left-[9999px]" aria-hidden="true">

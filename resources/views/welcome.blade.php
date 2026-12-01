@@ -345,7 +345,7 @@
                                 {{-- 01/12/2026: en tarjeta con borde (pedido del usuario); la foto pegada al borde, el texto con su margen. --}}
                                 <span class="foto-servicio block aspect-[4/3] overflow-hidden bg-shell">
                                     <img src="{{ $servicio->fotoPublica() }}" alt="" loading="lazy" decoding="async"
-                                         class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
+                                         class="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
                                 </span>
 
                                 <div class="flex flex-1 flex-col p-5 sm:p-6">
