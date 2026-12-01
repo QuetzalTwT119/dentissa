@@ -1633,10 +1633,3 @@ select:not([multiple]):not([size]) {
         top: calc(0.25rem + (100cqw - 1rem) / 2 * 0.375);
     }
 }
-
-/* Con 1 o 2 especialidades (mitades de pantalla) la foto 4:3 sería enorme: panorámica. */
-@media (min-width: 1024px) {
-    .carrusel-pista--pocas .foto-servicio {
-        aspect-ratio: 16 / 9;
-    }
-}

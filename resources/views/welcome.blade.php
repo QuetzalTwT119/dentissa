@@ -255,8 +255,25 @@
             título dice qué hay y la línea de abajo, cómo se agenda. Tarjetas con la foto
             arriba (sin velo oscuro) y el texto debajo sobre blanco.
         --}}
-        <section id="servicios" aria-labelledby="titulo-servicios" class="mx-auto max-w-7xl 2xl:max-w-[88rem] px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-            <h2 id="titulo-servicios" class="text-4xl text-tinta sm:text-5xl">Tratamientos</h2>
+        @php
+            // 01/12/2026: con 1 o 2 especialidades, desde 1024 px el título va en la
+            // primera tercia y las tarjetas en las otras dos (a media pantalla cada
+            // foto medía más de 800 px de ancho en 1920).
+            $pocosServicios = $servicios->isNotEmpty() && $servicios->count() <= 2;
+        @endphp
+        <section id="servicios" aria-labelledby="titulo-servicios" @class([
+            'mx-auto max-w-7xl 2xl:max-w-[88rem] px-4 py-20 sm:px-6 lg:px-8 lg:py-28',
+            'lg:grid lg:grid-cols-3 lg:gap-x-4' => $pocosServicios,
+        ])>
+            <div @class(['lg:pr-10' => $pocosServicios])>
+                <h2 id="titulo-servicios" class="text-4xl text-tinta sm:text-5xl">Tratamientos</h2>
+
+                @if ($servicios->isNotEmpty())
+                    <p class="mt-4 max-w-2xl text-lg text-ink-soft">
+                        Elige una especialidad para ver qué incluye y agendar en línea{{ $servicios->contains(fn ($servicio) => $servicio->tratamientos->isEmpty()) ? '; las demás las agendamos contigo por teléfono' : '' }}.
+                    </p>
+                @endif
+            </div>
 
             @if ($servicios->isNotEmpty())
                 {{--
@@ -264,11 +281,7 @@
                     tratamientos activos se agendan en línea (la agenda abre con esa
                     especialidad elegida); las demás llevan al teléfono del consultorio.
                 --}}
-                <p class="mt-4 max-w-2xl text-lg text-ink-soft">
-                    Elige una especialidad para ver qué incluye y agendar en línea{{ $servicios->contains(fn ($servicio) => $servicio->tratamientos->isEmpty()) ? '; las demás las agendamos contigo por teléfono' : '' }}.
-                </p>
-
-                <div x-data="carruselServicios" class="carrusel-portada relative mt-10" role="region" aria-roledescription="carrusel" aria-label="Especialidades">
+                <div x-data="carruselServicios" @class(['carrusel-portada relative mt-10', 'lg:col-span-2 lg:mt-0' => $pocosServicios]) role="region" aria-roledescription="carrusel" aria-label="Especialidades">
                     <button type="button" x-show="posiciones > 1" x-on:click="anterior()" class="carrusel-flecha carrusel-flecha-izq focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400" aria-label="Especialidades anteriores">
                         <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                     </button>
