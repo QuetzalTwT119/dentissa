@@ -492,24 +492,24 @@
         @include('partials.portada-ubicacion')
 
         <!-- ============ Llamada a agendar ============ -->
-        <section id="agendar" class="px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-            <div class="relative mx-auto max-w-5xl overflow-hidden rounded-[2.5rem] bg-brand-700 px-6 py-14 text-center text-white shadow-lift sm:px-12 lg:py-20">
-                <div aria-hidden="true" class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-500/50 blur-3xl"></div>
-                <div aria-hidden="true" class="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-peach-300/30 blur-3xl"></div>
-
-                <div class="relative">
-                    <p class="text-xs font-semibold uppercase tracking-label text-peach-200">Reserva fácil y rápida</p>
-                    <h2 class="mx-auto mt-4 max-w-2xl text-title-1">
-                        Comienza tu camino hacia una mejor sonrisa
-                    </h2>
-                    <p class="mx-auto mt-4 max-w-lg text-body text-white/80">
+        {{--
+            01/12/2026 Dirección "Retrato": el momento más fuerte de color de la página.
+            Banda a todo el ancho en el rosa de marca (#c13866, texto blanco 5.2:1), plana:
+            sin círculos difuminados, sombra ni etiqueta en mayúsculas, y un título que
+            dice la acción en vez de "Comienza tu camino hacia una mejor sonrisa".
+        --}}
+        <section id="agendar" aria-labelledby="titulo-agendar" class="bg-brand-600 text-white">
+            <div class="mx-auto flex max-w-7xl 2xl:max-w-[88rem] flex-col gap-8 px-4 py-16 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:px-8 lg:py-20">
+                <div class="max-w-2xl">
+                    <h2 id="titulo-agendar" class="text-4xl sm:text-5xl">Agenda tu cita</h2>
+                    <p class="mt-4 text-lg text-white/90">
                         Elige el tratamiento, la fecha y el horario que mejor se adapten a tu día para tu cita en Dentissa.
                     </p>
+                </div>
 
-                    <a href="{{ route('citas.publica.create') }}" class="mt-8 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-8 text-callout font-semibold text-brand-700 shadow-lg transition-[background-color,transform] duration-150 ease-out hover:bg-peach-50 active:scale-[0.97] sm:w-auto">
-                        {!! $iconoCalendario !!}
-                        <span>Elegir fecha y horario</span>
-                    </a>
+                <div class="flex flex-col gap-3 sm:flex-row lg:shrink-0">
+                    <a href="{{ route('citas.publica.create') }}" class="p-boton !bg-white !text-brand-700 hover:!bg-brand-50">Elegir fecha y horario</a>
+                    <a href="{{ $contacto['telefono_enlace'] }}" class="p-boton p-boton--borde tabular-nums" aria-label="Llamar al consultorio: {{ $contacto['telefono'] }}">Llamar · {{ $contacto['telefono'] }}</a>
                 </div>
             </div>
         </section>
@@ -517,7 +517,7 @@
 
     <!-- ============ Pie de página ============ -->
     {{-- 27/11/2026: 6.5rem abajo para que el único botón flotante (ayuda) no tape el texto final. --}}
-    <footer id="contacto" class="bg-[#2b2224] pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-16 text-white">
+    <footer id="contacto" class="bg-tinta pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-16 text-white">
         <div class="mx-auto max-w-7xl 2xl:max-w-[88rem] px-4 sm:px-6 lg:px-8">
             {{-- 27/11/2026: cinco columnas con "Tu visita" (antes cuatro). --}}
             <div class="grid grid-cols-2 gap-x-6 gap-y-10 border-b border-white/10 pb-12 lg:grid-cols-5 lg:gap-8">
@@ -526,18 +526,19 @@
                     <div class="flex items-center gap-3">
                         <img src="{{ asset('images/9.jpg') }}" alt="Logo Dentissa" class="h-11 w-11 shrink-0 rounded-full bg-white object-contain p-0.5">
                         <div>
-                            <span class="block font-serif text-xl leading-none text-white">Dentissa</span>
-                            <span class="mt-1 block firma text-lg leading-none text-peach-200">Dra. Melissa López</span>
+                            <span class="block text-xl font-bold leading-none tracking-tight text-white">Dentissa</span>
+                            <span class="mt-1 block firma text-lg leading-none text-brand-200">Dra. Melissa López</span>
                         </div>
                     </div>
-                    <p class="max-w-sm text-callout text-white/65">
-                        Atención odontológica integral, estética y preventiva en un ambiente cálido y seguro.
+                    {{-- 01/12/2026: un dato concreto en vez de "un ambiente cálido y seguro". --}}
+                    <p class="max-w-sm text-base text-white/75">
+                        {{ Str::finish('Odontología integral'.($lugar ? ' en '.$lugar : ''), '.') }} Agenda en línea o por teléfono.
                     </p>
                 </div>
 
                 {{-- 27/11/2026: atajos para planear la visita (idea de sitios de clínicas de referencia). --}}
                 <div data-pie-tu-visita>
-                    <h3 class="text-xs font-semibold uppercase tracking-label text-peach-200">Tu visita</h3>
+                    <h3 class="text-base font-semibold text-white">Tu visita</h3>
                     <ul class="mt-4 space-y-1 text-sm text-white/70">
                         <li><a href="{{ route('citas.publica.create') }}" class="inline-flex min-h-11 items-center transition-colors hover:text-white">Agendar cita</a></li>
                         <li><a href="{{ route('promociones.index') }}" class="inline-flex min-h-11 items-center transition-colors hover:text-white">Promociones</a></li>
@@ -552,7 +553,7 @@
                 </div>
 
                 <div>
-                    <h3 class="text-xs font-semibold uppercase tracking-label text-peach-200">Tratamientos</h3>
+                    <h3 class="text-base font-semibold text-white">Tratamientos</h3>
                     <ul class="mt-4 space-y-1 text-sm text-white/70">
                         {{-- 25/11/2026: las especialidades reales del catálogo (antes una lista fija con
                              tratamientos que no existían). Sin catálogo, la lista de fábrica. --}}
@@ -565,19 +566,19 @@
                 </div>
 
                 <div class="col-span-2 sm:col-span-1">
-                    <h3 class="text-xs font-semibold uppercase tracking-label text-peach-200">Horarios</h3>
+                    <h3 class="text-base font-semibold text-white">Horarios</h3>
                     <ul class="mt-4 space-y-2 text-sm text-white/70">
                         @forelse ($horarioSemanal ?? [] as $linea)
                             <li data-horario-publico>{{ $linea }}</li>
                         @empty
                             <li>Consulta disponibilidad al agendar</li>
                         @endforelse
-                        <li class="font-semibold text-peach-200">Atención con previa cita</li>
+                        <li class="font-semibold text-brand-200">Atención con previa cita</li>
                     </ul>
                 </div>
 
                 <div class="col-span-2 sm:col-span-1">
-                    <h3 class="text-xs font-semibold uppercase tracking-label text-peach-200">Contacto y citas</h3>
+                    <h3 class="text-base font-semibold text-white">Contacto y citas</h3>
                     <ul class="mt-4 space-y-1 text-sm text-white/70">
                         <li><a href="{{ $contacto['telefono_enlace'] }}" class="inline-flex min-h-11 items-center transition-colors hover:text-white">{{ $contacto['telefono'] }}</a></li>
                         @if (filled($contacto['direccion'] ?? null))

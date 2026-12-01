@@ -1673,3 +1673,18 @@ select:not([multiple]):not([size]) {
 .portada main > section.bg-brand-50 + section.bg-brand-50 {
     border-top: 1px solid #fbe1e8;
 }
+
+/*
+ * La última sección antes del cierre "Agendar" (Dónde estamos, o Preguntas si no
+ * hay dirección) solo tenía espacio arriba: el cierre era una tarjeta con margen.
+ * Ahora el cierre es una banda a todo el ancho, así que le damos aire abajo.
+ */
+.portada main > section:has(+ #agendar) {
+    padding-bottom: 5rem;
+}
+
+@media (min-width: 1024px) {
+    .portada main > section:has(+ #agendar) {
+        padding-bottom: 7rem;
+    }
+}

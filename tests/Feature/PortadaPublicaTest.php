@@ -304,7 +304,9 @@ class PortadaPublicaTest extends TestCase
     public function test_los_textos_de_la_portada_siguen_el_estilo_del_espanol(): void
     {
         $html = $this->get('/')->assertOk()
-            ->assertSee('Reserva fácil y rápida')
+            // 01/12/2026: el cierre ya no lleva la etiqueta «Reserva fácil y rápida».
+            ->assertDontSee('Reserva fácil y rápida')
+            ->assertSee('Agenda tu cita')
             ->assertSee('para tu cita en Dentissa')
             ->assertDontSee('para tu valoración en Dentissa')
             ->assertDontSee('La Clínica')
