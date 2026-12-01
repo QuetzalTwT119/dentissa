@@ -22,8 +22,9 @@
     $grande = $tamano === 'grande';
     // Clases literales para que Tailwind las incluya.
     // 'xl' (panel): la firma se esconde SOLO entre 1024 y 1280 px, donde el menú
-    // completo necesita el espacio. En celular y tableta (hamburguesa) sí cabe.
-    $textoVisible = ['' => '', 'sm' => 'sr-only sm:not-sr-only', 'xl' => 'lg:sr-only xl:not-sr-only'][$textoDesde] ?? '';
+    // completo necesita el espacio. En celular y tableta (hamburguesa) sí cabe,
+    // menos en los de 320 px, donde empujaba el menú fuera de la pantalla (QA-48).
+    $textoVisible = ['' => '', 'sm' => 'sr-only sm:not-sr-only', 'xl' => 'max-[359px]:sr-only lg:sr-only xl:not-sr-only'][$textoDesde] ?? '';
     $etiqueta = $href ? 'a' : 'span';
 @endphp
 

@@ -33,5 +33,5 @@ $valor = fn (string $campo, $default = '') => old($campo, $pregunta?->{$campo} ?
 
 <div class="flex items-center pt-2">
     <x-checkbox id="activa" name="activa" value="1" :checked="$valor('activa', true)" />
-    <x-input-label for="activa" value="Visible en el sitio público" class="ml-2.5" />
+    <x-input-label for="activa" value="Visible en el sitio público" class="py-3 pl-2.5" />
 </div>
