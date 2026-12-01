@@ -22,11 +22,15 @@ class ImagenesPublicasTest extends TestCase
 
     public function test_la_portada_muestra_el_catalogo_visual_base_si_aun_no_hay_servicios(): void
     {
+        // 01/12/2026: sin especialidades ya no hay catálogo de ejemplo con datos
+        // inventados ("Más solicitado", "1.5 horas"); solo cómo agendar.
         $this->get('/')
             ->assertOk()
-            ->assertSee('Tratamientos diseñados para tu salud y armonía')
+            ->assertSee('data-servicios-vacio', false)
+            ->assertSee('Pronto verás aquí las especialidades del consultorio.')
             ->assertSee('Valoración Integral')
-            ->assertSee('/images/ilustraciones/esterilizacion.svg');
+            ->assertDontSee('Más solicitado')
+            ->assertDontSee('/images/ilustraciones/esterilizacion.svg');
     }
 
     /** 25/11/2026: sin fotos de marca ni de "boutique" (el consultorio no vende productos). */
@@ -51,8 +55,10 @@ class ImagenesPublicasTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            // 26/11/2026: títulos en español ("y" en vez de "&", sin mayúsculas a la inglesa).
-            ->assertSeeInOrder(['Blanqueamiento dental', 'Retiro de caries y resinas', '1 hora', 'Extracción cuidadosa'], false)
+            // 01/12/2026: sin catálogo ya no se listan tratamientos con duraciones de
+            // ejemplo; los reales salen de la base de datos (ServiciosPortadaTest).
+            ->assertDontSee('1.5 horas')
+            ->assertDontSee('Extracción cuidadosa')
             ->assertDontSee('Hasta 2 horas')
             ->assertDontSee('Información por confirmar</h3>', false);
 

@@ -75,12 +75,35 @@ class ServiciosPortadaTest extends TestCase
         $this->servicio('Ortodoncia', 3);
 
         // Antes: texto blanco sobre blanco al 15 % (ilegible en fotos claras).
-        $this->get('/')
+        // 01/12/2026: la etiqueta ya no va encima de la foto, sino debajo, sobre blanco.
+        $html = $this->get('/')
             ->assertOk()
-            ->assertSee('bg-ink/80 text-white', false)
+            ->assertSee('Agenda por teléfono')
             ->assertDontSee('bg-white/15 text-white', false)
             ->assertDontSee('carrusel-pista--pocas', false)
-            ->assertSee('las demás las agendamos contigo por teléfono');
+            ->assertSee('las demás las agendamos contigo por teléfono')
+            ->getContent();
+
+        // La etiqueta va después de la foto (no superpuesta) y en texto oscuro.
+        $this->assertMatchesRegularExpression('#foto-servicio[^>]*>.*?</span>\s*<span[^>]*text-muted[^>]*data-forma-agendar>Agenda por teléfono#s', $html);
+    }
+
+    /** 01/12/2026 (dirección "Retrato"): sin etiqueta con rayita ni texto de folleto en Tratamientos. */
+    public function test_la_seccion_de_tratamientos_no_usa_los_rasgos_genericos(): void
+    {
+        $this->servicio('Odontología General', 1, [['Valoración', true]]);
+
+        $html = $this->get('/')->assertOk()
+            ->assertSeeInOrder(['id="titulo-servicios"', 'Tratamientos'], false)
+            ->assertDontSee('Cuidado Especializado')
+            ->assertDontSee('salud y armonía')
+            ->assertDontSee('Sesiones programadas con tiempo y dedicación')
+            ->getContent();
+
+        $desde = strpos($html, 'id="servicios"');
+        $seccion = substr($html, $desde, strpos($html, '</section>', $desde) - $desde);
+        $this->assertStringNotContainsString('eyebrow', $seccion);
+        $this->assertStringNotContainsString('bg-gradient-to-t', $seccion);
     }
 
     public function test_usa_la_foto_y_la_descripcion_de_la_clinica_o_las_aprobadas(): void

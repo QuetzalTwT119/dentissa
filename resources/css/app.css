@@ -1604,3 +1604,39 @@ select:not([multiple]):not([size]) {
         background-color: rgb(22 19 20 / 0.05);
     }
 }
+
+/*
+ * Carrusel de Tratamientos (01/12/2026): la foto va arriba (4:3) y el texto
+ * abajo, así que las flechas se centran en la foto y no en toda la tarjeta.
+ * La altura de la foto sale del ancho del carrusel (unidades cqw).
+ */
+.carrusel-portada {
+    container-type: inline-size;
+}
+
+.carrusel-portada .carrusel-flecha {
+    top: calc(0.25rem + 82cqw * 0.375);
+}
+
+@media (min-width: 640px) {
+    .carrusel-portada .carrusel-flecha {
+        top: calc(0.25rem + (100cqw - 1rem) / 2 * 0.375);
+    }
+}
+
+@media (min-width: 1024px) {
+    .carrusel-portada .carrusel-flecha {
+        top: calc(0.25rem + (100cqw - 2rem) / 3 * 0.375);
+    }
+
+    .carrusel-portada:has(.carrusel-pista--pocas) .carrusel-flecha {
+        top: calc(0.25rem + (100cqw - 1rem) / 2 * 0.375);
+    }
+}
+
+/* Con 1 o 2 especialidades (mitades de pantalla) la foto 4:3 sería enorme: panorámica. */
+@media (min-width: 1024px) {
+    .carrusel-pista--pocas .foto-servicio {
+        aspect-ratio: 16 / 9;
+    }
+}

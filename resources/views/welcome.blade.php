@@ -61,14 +61,6 @@
         // Lleva al acceso del personal: los pacientes no tienen cuenta (24/11/2026, antes "Portal Paciente").
         $textoPortal = auth()->check() ? 'Ir al panel' : 'Acceso del personal';
 
-        $tratamientos = [
-            ['01', 'Valoración integral', 'Revisión clínica completa, exploración intraoral y diagnóstico personalizado con un enfoque preventivo y cuidadoso.', '30 min', 'Enfoque', 'Diagnóstico claro', false],
-            ['02', 'Limpieza dental profunda', 'Eliminación de sarro y placa mediante ultrasonido suave, profilaxis y pulido para encías sanas y aliento fresco.', '1 hora', 'Frecuencia', 'Cada 6 meses', false],
-            ['03', 'Blanqueamiento dental', 'Tecnología aclarante de alta eficacia para devolver la luminosidad natural a tus dientes sin desgastar el esmalte.', '1.5 horas', 'Resultados', 'Desde 1 sesión', true],
-            ['04', 'Retiro de caries y resinas', 'Restauraciones estéticas y biocompatibles del color exacto de tu diente, devolviendo forma y funcionalidad.', '1 hora', 'Materiales', 'Resina estética', false],
-            ['05', 'Extracción cuidadosa', 'Procedimiento mínimamente invasivo con anestesia precisa para una recuperación rápida, cómoda y segura.', '1 hora', 'Enfoque', 'Sin dolor', false],
-        ];
-
         $compromisos = [
             ['Tu expediente, siempre a la mano:', 'guardamos tu historia y tus tratamientos de forma privada; solo los ve el personal que te atiende.'],
             ['Instrumental estéril en cada consulta:', 'se esteriliza y empaca por separado, y lo abrimos frente a ti.'],
@@ -258,28 +250,25 @@
         </section>
 
         <!-- ============ Tratamientos ============ -->
-        <section id="servicios" class="mx-auto max-w-7xl 2xl:max-w-[88rem] px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-            <div class="max-w-2xl">
-                <p class="eyebrow">Cuidado Especializado</p>
-                <h2 class="mt-4 text-title-1 text-ink">
-                    Tratamientos diseñados para tu salud y armonía
-                </h2>
-                <p class="mt-4 text-body text-muted">
-                    Sesiones programadas con tiempo y dedicación para brindarte una atención puntual, cómoda y sin prisas.
-                </p>
-            </div>
+        {{--
+            01/12/2026 Dirección "Retrato": sin etiqueta con rayita ni texto de folleto. El
+            título dice qué hay y la línea de abajo, cómo se agenda. Tarjetas con la foto
+            arriba (sin velo oscuro) y el texto debajo sobre blanco.
+        --}}
+        <section id="servicios" aria-labelledby="titulo-servicios" class="mx-auto max-w-7xl 2xl:max-w-[88rem] px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+            <h2 id="titulo-servicios" class="text-4xl text-tinta sm:text-5xl">Tratamientos</h2>
 
             @if ($servicios->isNotEmpty())
                 {{--
-                    Carrusel "Fila": una tarjeta con foto por especialidad activa. Las que
-                    tienen tratamientos activos se agendan en línea (la agenda abre con esa
+                    Carrusel "Fila": una tarjeta por especialidad activa. Las que tienen
+                    tratamientos activos se agendan en línea (la agenda abre con esa
                     especialidad elegida); las demás llevan al teléfono del consultorio.
                 --}}
-                <p class="mt-3 max-w-2xl text-callout text-muted">
+                <p class="mt-4 max-w-2xl text-lg text-ink-soft">
                     Elige una especialidad para ver qué incluye y agendar en línea{{ $servicios->contains(fn ($servicio) => $servicio->tratamientos->isEmpty()) ? '; las demás las agendamos contigo por teléfono' : '' }}.
                 </p>
 
-                <div x-data="carruselServicios" class="relative mt-10" role="region" aria-roledescription="carrusel" aria-label="Especialidades">
+                <div x-data="carruselServicios" class="carrusel-portada relative mt-10" role="region" aria-roledescription="carrusel" aria-label="Especialidades">
                     <button type="button" x-show="posiciones > 1" x-on:click="anterior()" class="carrusel-flecha carrusel-flecha-izq focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400" aria-label="Especialidades anteriores">
                         <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                     </button>
@@ -293,24 +282,24 @@
                             <a href="{{ $enLinea ? route('citas.publica.create', ['servicio' => $servicio->id]) : $contacto['telefono_enlace'] }}"
                                data-servicio="{{ $servicio->id }}"
                                aria-label="{{ $servicio->nombre }}: {{ $enLinea ? 'agendar en línea' : 'agendar por teléfono' }}"
-                               class="group relative isolate flex min-h-[23.75rem] flex-col justify-end overflow-hidden rounded-[1.75rem] p-6 text-white shadow-soft focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-300">
-                                <img src="{{ $servicio->fotoPublica() }}" alt="" loading="lazy" decoding="async"
-                                     class="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
-                                <span aria-hidden="true" class="absolute inset-0 -z-10 bg-gradient-to-t from-[#2b1a20]/90 via-[#2b1a20]/35 to-[#2b1a20]/5"></span>
+                               class="group flex min-w-0 flex-col rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-4">
+                                <span class="foto-servicio block aspect-[4/3] overflow-hidden rounded-2xl bg-shell">
+                                    <img src="{{ $servicio->fotoPublica() }}" alt="" loading="lazy" decoding="async"
+                                         class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
+                                </span>
 
                                 <span @class([
-                                    'mb-auto self-start rounded-full px-2.5 py-1 text-caption font-semibold uppercase tracking-label',
-                                    'bg-sage-600 text-white' => $enLinea,
-                                    'bg-ink/80 text-white ring-1 ring-inset ring-white/20 backdrop-blur-sm' => ! $enLinea,
-                                ])>{{ $enLinea ? 'Agenda en línea' : 'Agenda por teléfono' }}</span>
-
-                                <h3 class="font-serif text-title-3 font-medium">{{ $servicio->nombre }}</h3>
+                                    'mt-5 text-sm font-medium',
+                                    'text-brand-700' => $enLinea,
+                                    'text-muted' => ! $enLinea,
+                                ]) data-forma-agendar>{{ $enLinea ? 'Agenda en línea' : 'Agenda por teléfono' }}</span>
+                                <h3 class="mt-1 text-2xl text-tinta [overflow-wrap:anywhere]">{{ $servicio->nombre }}</h3>
                                 @if ($descripcion = $servicio->descripcionPublica())
-                                    <p class="mt-1.5 line-clamp-3 text-callout text-white/85">{{ $descripcion }}</p>
+                                    <p class="mt-2 line-clamp-3 text-base text-ink-soft">{{ $descripcion }}</p>
                                 @endif
-                                <span class="mt-3.5 inline-flex items-center gap-1.5 text-sm font-semibold text-peach-200">
+                                <span class="mt-4 inline-flex min-h-11 items-center gap-1.5 text-base font-semibold text-tinta underline decoration-tinta/25 underline-offset-4 transition-colors group-hover:text-brand-700 group-hover:decoration-current">
                                     {{ $enLinea ? ($cuantos === 1 ? 'Ver tratamiento y agendar' : "Ver {$cuantos} tratamientos y agendar") : 'Llamar · '.$contacto['telefono'] }}
-                                    <span class="transition-transform duration-200 ease-out group-hover:translate-x-0.5">{!! $iconoFlecha !!}</span>
+                                    <span class="transition-transform duration-200 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none">{!! $iconoFlecha !!}</span>
                                 </span>
                             </a>
                         @endforeach
@@ -321,70 +310,27 @@
                     </button>
 
                     {{-- Un punto por posición; separación pareja también junto al activo (alargado). --}}
-                    <div x-show="posiciones > 1" class="mt-5 flex items-center justify-center" aria-hidden="true">
+                    <div x-show="posiciones > 1" class="mt-6 flex items-center justify-center" aria-hidden="true">
                         <template x-for="i in posiciones" :key="i">
                             <button type="button" tabindex="-1" x-on:click="ir(i - 1)" class="flex h-6 items-center px-1">
-                                <span class="h-2 rounded-full transition-[width,background-color,opacity] duration-200 ease-out"
-                                      :class="actual === i - 1 ? 'w-[1.375rem] bg-brand-600' : 'w-2 bg-peach-300 opacity-70 hover:opacity-100'"></span>
+                                <span class="h-2 rounded-full transition-[width,background-color] duration-200 ease-out"
+                                      :class="actual === i - 1 ? 'w-[1.375rem] bg-tinta' : 'w-2 bg-line hover:bg-field'"></span>
                             </button>
                         </template>
                     </div>
                 </div>
             @else
-            <div class="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                @foreach ($tratamientos as [$numero, $titulo, $texto, $duracion, $etiqueta, $valor, $destacado])
-                    <article @class([
-                        'relative flex h-full flex-col rounded-[1.75rem] p-6 sm:p-7',
-                        'card-boutique is-interactive' => ! $destacado,
-                        'bg-brand-700 text-white shadow-lift' => $destacado,
-                    ])>
-                        @if ($destacado)
-                            <span class="absolute right-6 top-6 rounded-full bg-white/15 px-3 py-1 text-caption font-semibold uppercase tracking-label text-white ring-1 ring-inset ring-white/25">Más solicitado</span>
-                        @endif
-
-                        <div class="flex items-center gap-3">
-                            <span @class(['font-serif text-sm', 'text-brand-600' => ! $destacado, 'text-peach-200' => $destacado])>{{ $numero }}</span>
-                            <span @class(['h-px w-8', 'bg-line' => ! $destacado, 'bg-white/30' => $destacado]) aria-hidden="true"></span>
-                            <span @class(['inline-flex items-center gap-1 text-xs font-medium', 'text-muted' => ! $destacado, 'text-white/80' => $destacado])>
-                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                {{ $duracion }}
-                            </span>
-                        </div>
-
-                        <h3 @class(['mt-6 font-serif text-title-3 font-medium', 'text-ink' => ! $destacado])>{{ $titulo }}</h3>
-                        <p @class(['mt-3 flex-1 text-callout', 'text-muted' => ! $destacado, 'text-white/80' => $destacado])>{{ $texto }}</p>
-
-                        <div @class(['mt-6 flex items-end justify-between gap-4 border-t pt-5', 'border-line/80' => ! $destacado, 'border-white/20' => $destacado])>
-                            <div>
-                                <span @class(['block text-caption font-semibold uppercase tracking-label', 'text-muted' => ! $destacado, 'text-white/80' => $destacado])>{{ $etiqueta }}</span>
-                                <span class="mt-0.5 block text-sm font-semibold">{{ $valor }}</span>
-                            </div>
-                            <a href="{{ route('citas.publica.create') }}" @class([
-                                'inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors',
-                                'bg-cream text-brand-700 hover:bg-brand-50' => ! $destacado,
-                                'bg-white text-brand-700 hover:bg-peach-50' => $destacado,
-                            ])>
-                                Agendar {!! $iconoFlecha !!}
-                            </a>
-                        </div>
-                    </article>
-                @endforeach
-
-                <!-- Tarjeta ilustrada: instrumental esterilizado (25/11/2026: antes una foto de marca) -->
-                <article class="group relative flex min-h-[320px] flex-col justify-end overflow-hidden rounded-[1.75rem] p-6 text-white shadow-soft sm:p-7">
-                    <img src="{{ asset('images/ilustraciones/esterilizacion.svg') }}" alt="" class="absolute inset-0 h-full w-full object-cover" loading="lazy" data-ilustracion>
-                    <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-[#2b1a20]/90 via-[#2b1a20]/40 to-transparent"></div>
-
-                    <div class="relative">
-                        <span class="text-caption font-semibold uppercase tracking-label text-peach-200">Bioseguridad de grado clínico</span>
-                        <h3 class="mt-2 font-serif text-title-3 font-medium">Instrumental estéril garantizado</h3>
-                        <p class="mt-2 text-callout text-white/80">Cada set de instrumental es sellado y esterilizado individualmente para tu máxima protección.</p>
-                        <a href="{{ route('citas.publica.create') }}" class="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-peach-200 transition-colors hover:text-white">
-                            Agendar consulta {!! $iconoFlecha !!}
-                        </a>
+                {{-- 01/12/2026: sin especialidades publicadas ya no se muestra un catálogo de
+                     ejemplo con duraciones y "Más solicitado" inventados; solo cómo agendar. --}}
+                <div class="mt-8 flex max-w-2xl flex-col gap-6 border-t border-line pt-8" data-servicios-vacio>
+                    <p class="text-lg text-ink-soft">
+                        Pronto verás aquí las especialidades del consultorio. Mientras, agenda tu cita o llámanos y te decimos qué tratamiento necesitas.
+                    </p>
+                    <div class="flex flex-col gap-3 sm:flex-row">
+                        <a href="{{ route('citas.publica.create') }}" class="p-boton">Agendar cita</a>
+                        <a href="{{ $contacto['telefono_enlace'] }}" class="p-boton p-boton--borde tabular-nums text-tinta">Llamar · {{ $contacto['telefono'] }}</a>
                     </div>
-                </article>
-            </div>
+                </div>
             @endif
         </section>
 
