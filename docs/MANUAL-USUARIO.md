@@ -1007,6 +1007,12 @@ aprobadas por la clínica. Una pregunta solo se utiliza en la portada y en el as
 virtual si está activa y visible. Las formas alternativas de formular la pregunta son
 opcionales; no es necesario anticipar todas las palabras que podría utilizar un paciente.
 
+En **Otras formas de preguntar** escriba **una frase corta por renglón** (por ejemplo
+«aceptan tarjeta», «pago en efectivo»), no palabras sueltas separadas por comas. El
+asistente necesita al menos dos palabras en común con una de esas frases para responder.
+No use palabras de urgencia (dolor, golpe, inflamación): esas consultas siempre se
+dirigen a la respuesta de urgencias.
+
 > Antes de publicar, verifique que no permanezca ninguna pregunta de prueba.
 
 ## 12. Configuración
