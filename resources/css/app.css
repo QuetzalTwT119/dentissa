@@ -1633,3 +1633,30 @@ select:not([multiple]):not([size]) {
         top: calc(0.25rem + (100cqw - 1rem) / 2 * 0.375);
     }
 }
+
+/*
+ * Tarjeta de especialidad (01/12/2026): borde suave; al pasar el puntero sube 2 px
+ * y el borde se oscurece. El carrusel recorta con overflow, así que la pista deja
+ * 4 px arriba para que la tarjeta no se corte al subir.
+ */
+.tarjeta-servicio {
+    transition: border-color 150ms ease, transform 200ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .tarjeta-servicio:hover {
+        border-color: rgb(var(--c-field));
+        transform: translateY(-2px);
+    }
+
+    /* Botón de borde sobre fondo blanco: se oscurece apenas. */
+    .portada .p-boton--borde.text-tinta:hover {
+        background-color: rgb(22 19 20 / 0.05);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tarjeta-servicio:hover {
+        transform: none;
+    }
+}

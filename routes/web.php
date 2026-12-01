@@ -205,7 +205,8 @@ Route::get('/', function () {
         'pacientesALaVez' => (int) (HorarioAtencion::where('abierto', true)->max('capacidad_simultanea') ?: 1),
         // 01/12/2026: la primera pantalla dice cuánto dura la valoración, tomada del
         // catálogo (Tratamientos). Si no existe o está apagada, no se muestra.
-        'duracionValoracion' => Tratamiento::where('activo', true)->where('nombre', 'Valoración')->value('duracion_estimada'),
+        // También abre la agenda con la valoración elegida ("¿No sabes cuál elegir?").
+        'valoracion' => Tratamiento::where('activo', true)->where('nombre', 'Valoración')->first(['id', 'duracion_estimada']),
     ]);
 });
 

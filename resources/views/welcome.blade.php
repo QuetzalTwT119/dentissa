@@ -166,8 +166,10 @@
         --}}
         @php
             $lugar = trim((string) preg_replace('/^.*\b\d{5}\s*/', '', $contacto['direccion'] ?? ''));
+            // Del catálogo (Tratamientos → «Valoración»); sin ella, no se muestra.
+            $duracionValoracion = ($valoracion ?? null)?->duracion_estimada;
             $datosInicio = array_values(array_filter([
-                $duracionValoracion ?? null
+                $duracionValoracion
                     ? ['Primera valoración', $duracionValoracion.' minutos', null]
                     : null,
                 ['Horario', ($horarioSemanal ?? []) ? implode(' · ', $horarioSemanal) : ($contacto['horario_texto'] ?? null), null],
@@ -272,6 +274,18 @@
                     <p class="mt-4 max-w-2xl text-lg text-ink-soft">
                         Elige una especialidad para ver qué incluye y agendar en línea{{ $servicios->contains(fn ($servicio) => $servicio->tratamientos->isEmpty()) ? '; las demás las agendamos contigo por teléfono' : '' }}.
                     </p>
+
+                    {{-- 01/12/2026: para quien llega sin saber qué necesita. La duración y el
+                         enlace salen del tratamiento «Valoración»; sin él, no aparece. --}}
+                    @if ($duracionValoracion)
+                        <div class="mt-8 max-w-md border-t border-line pt-6" data-ayuda-valoracion>
+                            <h3 class="text-xl text-tinta">¿No sabes cuál elegir?</h3>
+                            <p class="mt-2 text-base text-ink-soft">
+                                Agenda una valoración de {{ $duracionValoracion }} minutos y la doctora te dice qué tratamiento necesitas.
+                            </p>
+                            <a href="{{ route('citas.publica.create', ['tratamiento' => $valoracion->id]) }}" class="p-boton p-boton--borde mt-5 text-tinta">Agendar valoración</a>
+                        </div>
+                    @endif
                 @endif
             </div>
 
@@ -295,25 +309,28 @@
                             <a href="{{ $enLinea ? route('citas.publica.create', ['servicio' => $servicio->id]) : $contacto['telefono_enlace'] }}"
                                data-servicio="{{ $servicio->id }}"
                                aria-label="{{ $servicio->nombre }}: {{ $enLinea ? 'agendar en línea' : 'agendar por teléfono' }}"
-                               class="group flex min-w-0 flex-col rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-4">
-                                <span class="foto-servicio block aspect-[4/3] overflow-hidden rounded-2xl bg-shell">
+                               class="tarjeta-servicio group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-4">
+                                {{-- 01/12/2026: en tarjeta con borde (pedido del usuario); la foto pegada al borde, el texto con su margen. --}}
+                                <span class="foto-servicio block aspect-[4/3] overflow-hidden bg-shell">
                                     <img src="{{ $servicio->fotoPublica() }}" alt="" loading="lazy" decoding="async"
                                          class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
                                 </span>
 
-                                <span @class([
-                                    'mt-5 text-sm font-medium',
-                                    'text-brand-700' => $enLinea,
-                                    'text-muted' => ! $enLinea,
-                                ]) data-forma-agendar>{{ $enLinea ? 'Agenda en línea' : 'Agenda por teléfono' }}</span>
-                                <h3 class="mt-1 text-2xl text-tinta [overflow-wrap:anywhere]">{{ $servicio->nombre }}</h3>
-                                @if ($descripcion = $servicio->descripcionPublica())
-                                    <p class="mt-2 line-clamp-3 text-base text-ink-soft">{{ $descripcion }}</p>
-                                @endif
-                                <span class="mt-4 inline-flex min-h-11 items-center gap-1.5 text-base font-semibold text-tinta underline decoration-tinta/25 underline-offset-4 transition-colors group-hover:text-brand-700 group-hover:decoration-current">
-                                    {{ $enLinea ? ($cuantos === 1 ? 'Ver tratamiento y agendar' : "Ver {$cuantos} tratamientos y agendar") : 'Llamar · '.$contacto['telefono'] }}
-                                    <span class="transition-transform duration-200 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none">{!! $iconoFlecha !!}</span>
-                                </span>
+                                <div class="flex flex-1 flex-col p-5 sm:p-6">
+                                    <span @class([
+                                        'text-sm font-medium',
+                                        'text-brand-700' => $enLinea,
+                                        'text-muted' => ! $enLinea,
+                                    ]) data-forma-agendar>{{ $enLinea ? 'Agenda en línea' : 'Agenda por teléfono' }}</span>
+                                    <h3 class="mt-1 text-2xl text-tinta [overflow-wrap:anywhere]">{{ $servicio->nombre }}</h3>
+                                    @if ($descripcion = $servicio->descripcionPublica())
+                                        <p class="mt-2 line-clamp-3 text-base text-ink-soft">{{ $descripcion }}</p>
+                                    @endif
+                                    <span class="mt-auto inline-flex min-h-11 items-center gap-1.5 pt-4 text-base font-semibold text-tinta underline decoration-tinta/25 underline-offset-4 transition-colors group-hover:text-brand-700 group-hover:decoration-current">
+                                        {{ $enLinea ? ($cuantos === 1 ? 'Ver tratamiento y agendar' : "Ver {$cuantos} tratamientos y agendar") : 'Llamar · '.$contacto['telefono'] }}
+                                        <span class="transition-transform duration-200 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none">{!! $iconoFlecha !!}</span>
+                                    </span>
+                                </div>
                             </a>
                         @endforeach
                     </div>

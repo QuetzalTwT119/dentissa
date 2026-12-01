@@ -84,8 +84,32 @@ class ServiciosPortadaTest extends TestCase
             ->assertSee('las demás las agendamos contigo por teléfono')
             ->getContent();
 
-        // La etiqueta va después de la foto (no superpuesta) y en texto oscuro.
-        $this->assertMatchesRegularExpression('#foto-servicio[^>]*>.*?</span>\s*<span[^>]*text-muted[^>]*data-forma-agendar>Agenda por teléfono#s', $html);
+        // La etiqueta va después de la foto (no superpuesta), dentro de la tarjeta y en texto oscuro.
+        $this->assertMatchesRegularExpression('#foto-servicio[^>]*>.*?</span>\s*<div[^>]*>\s*<span[^>]*text-muted[^>]*data-forma-agendar>Agenda por teléfono#s', $html);
+    }
+
+    /** 01/12/2026: «¿No sabes cuál elegir?» abre la agenda con la valoración del catálogo. */
+    public function test_ofrece_la_valoracion_a_quien_no_sabe_que_tratamiento_elegir(): void
+    {
+        $this->servicio('Odontología General', 1, [['Valoración', true], ['Limpieza Dental', true]]);
+        $valoracion = Tratamiento::where('nombre', 'Valoración')->first();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('data-ayuda-valoracion', false)
+            ->assertSee('¿No sabes cuál elegir?')
+            ->assertSee('Agenda una valoración de 30 minutos')
+            ->assertSee(route('citas.publica.create', ['tratamiento' => $valoracion->id]), false);
+    }
+
+    public function test_sin_valoracion_activa_no_ofrece_la_ayuda_para_elegir(): void
+    {
+        $this->servicio('Odontología General', 1, [['Valoración', false], ['Limpieza Dental', true]]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('data-ayuda-valoracion', false)
+            ->assertDontSee('¿No sabes cuál elegir?');
     }
 
     /** 01/12/2026 (dirección "Retrato"): sin etiqueta con rayita ni texto de folleto en Tratamientos. */
