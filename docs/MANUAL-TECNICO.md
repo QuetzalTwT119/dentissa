@@ -136,9 +136,11 @@ En producción, `docker/supervisord-dentissa.conf` define los programas `web`, `
 | Hospedaje | Railway | Servicios `dentissa` y MySQL separados |
 | Control de versiones | Git, GitHub | Ramas + pull requests, Conventional Commits |
 
-**Recursos estáticos.** Las tipografías Figtree (texto) y Fraunces (títulos; 500, 600 y 500
-itálica) se sirven desde `public/fonts/` y se precargan, lo que elimina la dependencia de un
-proveedor externo de fuentes. `server.php` asigna caché de larga duración a fuentes y
+**Recursos estáticos.** Las tipografías Figtree (texto del panel) y Fraunces (títulos del
+panel; 500, 600 y 500 itálica, esta última también en la firma del logotipo) y Schibsted
+Grotesk (sitio público, 400/500/700/800, licencia OFL en
+`public/fonts/schibsted-grotesk-OFL.txt`) se sirven desde `public/fonts/` y se precargan,
+lo que elimina la dependencia de un proveedor externo de fuentes. `server.php` asigna caché de larga duración a fuentes y
 scripts y de un día a imágenes. Solo entrega directamente las extensiones de su lista
 (imágenes, fuentes, CSS/JS, `.txt`, `.html`, `.xml` y `.webmanifest`, que cubren
 `robots.txt`, `offline.html` y el manifiesto PWA); cualquier otro archivo de `public/`
@@ -652,7 +654,9 @@ testimonios, primera visita, preguntas, ubicación y agenda. Puntos técnicos:
   llegar» abren la ficha del negocio; en otro caso, solo la dirección.
 - Foto de inicio reemplazable: `datos_consultorio.foto_inicio` (disco `public/portada`),
   `FotoInicioController` (JPG/PNG/WebP ≤ 5 MB; elimina el archivo previo).
-- Ilustraciones SVG propias en `public/images/ilustraciones/` como respaldo de la galería.
+- Sin fotos en la galería, la sección «El consultorio» muestra dos datos del sistema
+  (pacientes a la vez y recordatorio) en tarjetas; las ilustraciones SVG de
+  `public/images/ilustraciones/` ya no se usan en la portada (01/12/2026).
 - Navegación con *scroll-spy* (`aria-current="location"`) actualizada en
   `requestAnimationFrame`.
 - Descripción y vista previa al compartir: `partials/meta-compartir` agrega `description`,
@@ -661,6 +665,36 @@ testimonios, primera visita, preguntas, ubicación y agenda. Puntos técnicos:
   `images/dentissa/vista-previa.jpg` (1200 × 630, < 300 KB, logotipo y nombre sobre la foto
   de inicio de fábrica) es fija; si se cambia la foto de inicio, conviene regenerarla.
   Prueba: `VistaPreviaCompartirTest`.
+
+#### Sistema visual del sitio público: dirección «Retrato» (01/12/2026)
+
+La portada dejó la receta genérica «bienestar» (Fraunces + crema + salvia, etiqueta en
+mayúsculas con rayita sobre cada título, palabra en cursiva, botones con brillo). El panel
+interno conserva su sistema «Boutique cálida»; todo lo nuevo vive bajo la clase `.portada`
+del `<body>` de `welcome.blade.php`.
+
+| Elemento | Implementación |
+|---|---|
+| Tipografía | `font-portada` (Schibsted Grotesk) en `tailwind.config.js`; `.portada h1–h3` en 700 con interletrado −0.03em. La firma del logotipo sigue en Fraunces itálica. |
+| Colores | Rosa de marca `#d75078` (escala `brand-*`); `tinta` `#161314` en títulos; fondos que alternan blanco, `brand-50` (`#fdf1f4`) y `brand-100` (`#fbe1e8`); cierre «Agendar» en `brand-600` (`#c13866`, texto blanco 5.2:1); pie en `ink` (`#2b2224`). |
+| Botones | `.p-boton` (rosa plano, 48 px) y `.p-boton--borde` (borde del color del texto); hundimiento al pulsar, sin movimiento con *reduced motion*. |
+| Encabezado | `.portada-cabecera` transparente sobre la foto (`data-sobre-foto`, Alpine al desplazarse) y blanco translúcido al bajar o con el menú abierto. Menú completo desde 1024 px (entre 1024 y 1280 el logotipo muestra solo el círculo). |
+| Primera pantalla | `.portada-inicio`: en celular la foto ocupa `max(18rem, 50svh)` y el texto va debajo sobre blanco; desde 640 px la foto llena la pantalla con velo (lateral desde 1024). `--alto-barra` resta la barra de promoción. |
+| Franja de datos | `data-datos-inicio`: valoración (`Tratamiento` «Valoración» activo, variable `valoracion`), horario (de Panel › Horarios; si hay horarios distintos, solo `horarioHoy` + «Ver toda la semana»; sin horario no se muestra), dirección (dos columnas, máximo 2 líneas en escritorio) y «Un paciente a la vez». |
+| Ritmo de color | Dos secciones seguidas del mismo color se separan con una línea fina (`.portada main > section + section`), porque Ofertas, Casos y Preguntas solo aparecen con contenido. |
+| Tratamientos | Con 1 o 2 especialidades, título y «¿No sabes cuál elegir?» en la primera tercia y tarjetas en las otras dos; con más, carrusel a todo el ancho. Flechas centradas en la foto con unidades `cqw`. |
+
+Criterios verificados: horario, dirección, teléfono y duración de la valoración visibles sin
+desplazarse en 1024 × 768 y mayores; contraste AA de todos los textos sobre rosa y tinta;
+objetivos táctiles de 44 px; sin desplazamiento horizontal en 320, 360, 768, 1024, 1280,
+1920 y 2560 px.
+
+**Casos extremos (solo desarrollo).** `/dev/casos-extremos/portada?datos=demo|peor|vacio|uno|muchos`
+(ruta registrada solo con `APP_ENV=local`) dibuja la portada con datos armados en memoria por
+`App\Support\Dev\CasosExtremos::portada()`, con los límites reales de validación (dirección
+200, servicio 100, oferta 120/300, testimonio 600, pregunta 200, caso 150). Las respuestas de
+preguntas y las descripciones de galería, casos y especialidades no tienen límite en el
+panel; la portada las recorta (3 o 4 líneas) con el texto completo en `title`.
 
 ### 11.4 Testimonios
 
