@@ -20,8 +20,11 @@ class UxPortadaMovilTest extends TestCase
     {
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('/class="relative sm:aspect-\[16\/9\][^"]*aspect-\[2\/1\]"/', $html);
-        $this->assertStringNotContainsString('aspect-[4/3]', $html);
+        // 01/12/2026 (dirección "Retrato"): en celular la foto va en un marco de media
+        // pantalla (.portada-inicio__marco, max(18rem, 50svh)) y el texto debajo; en un
+        // 360×640 «Agendar cita» termina en 610 px (verificado en el navegador).
+        $this->assertStringContainsString('class="portada-inicio__marco"', $html);
+        $this->assertMatchesRegularExpression('/\.portada-inicio__marco\s*\{[^}]*height:\s*max\(18rem,\s*50svh\)/', file_get_contents(resource_path('css/app.css')));
     }
 
     /** 27/11/2026: con la barra de promoción arriba, la foto baja a 5:2 en celular. */
@@ -32,7 +35,12 @@ class UxPortadaMovilTest extends TestCase
 
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('/class="relative sm:aspect-\[16\/9\][^"]*aspect-\[5\/2\]"/', $html);
+        // 01/12/2026: con la barra, la página lleva "con-barra" y la primera pantalla le
+        // resta su alto (--alto-barra) para que la franja de datos siga a la vista.
+        $this->assertMatchesRegularExpression('/<body class="[^"]*\bcon-barra\b/', $html);
+        $this->get('/')->assertOk(); // sin errores con la barra
+        \App\Models\Oferta::query()->delete();
+        $this->assertDoesNotMatchRegularExpression('/<body class="[^"]*\bcon-barra\b/', $this->get('/')->assertOk()->getContent());
     }
 
     /** "Leer completo" se medía una sola vez y salía en opiniones cortas. */
