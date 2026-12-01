@@ -517,7 +517,8 @@
 
     <!-- ============ Pie de página ============ -->
     {{-- 27/11/2026: 6.5rem abajo para que el único botón flotante (ayuda) no tape el texto final. --}}
-    <footer id="contacto" class="bg-tinta pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-16 text-white">
+    {{-- 01/12/2026: café oscuro de la marca (#2b2224); el casi negro se sentía pesado (decisión del usuario). --}}
+    <footer id="contacto" class="bg-ink pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-16 text-white">
         <div class="mx-auto max-w-7xl 2xl:max-w-[88rem] px-4 sm:px-6 lg:px-8">
             {{-- 27/11/2026: cinco columnas con "Tu visita" (antes cuatro). --}}
             <div class="grid grid-cols-2 gap-x-6 gap-y-10 border-b border-white/10 pb-12 lg:grid-cols-5 lg:gap-8">
