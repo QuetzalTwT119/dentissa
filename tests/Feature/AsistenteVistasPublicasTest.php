@@ -47,6 +47,32 @@ class AsistenteVistasPublicasTest extends TestCase
         $this->assertSame(1, substr_count($contenido, 'id="consulta-inicio"'));
     }
 
+    /**
+     * 01/12/2026: con la página abierta horas (sesión vencida, 419) o con demasiados
+     * mensajes (429), el chat decía solo «No fue posible responder». Ahora explica qué hacer.
+     */
+    public function test_el_chat_explica_que_hacer_si_vence_la_sesion_o_hay_demasiados_mensajes(): void
+    {
+        $contenido = $this->get(url('/'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('respuesta.status === 419', $contenido);
+        $this->assertStringContainsString('Recarga la página para seguir escribiendo.', $contenido);
+        $this->assertStringContainsString("etiqueta: 'Recargar página'", $contenido);
+        $this->assertStringContainsString('respuesta.status === 429', $contenido);
+        $this->assertStringContainsString('Espera un minuto y vuelve a intentarlo.', $contenido);
+    }
+
+    public function test_el_servidor_frena_al_mensaje_31_en_un_minuto(): void
+    {
+        $datos = ['consulta' => 'hola buenas tardes', 'conversacion_id' => '9f1c6f3e-2a4b-4c5d-8e9f-0a1b2c3d4e5f'];
+
+        for ($i = 1; $i <= 30; $i++) {
+            $this->postJson(route('asistente-paciente.responder'), $datos)->assertOk();
+        }
+
+        $this->postJson(route('asistente-paciente.responder'), $datos)->assertStatus(429);
+    }
+
     public function test_en_celular_el_boton_se_esconde_al_bajar_para_no_tapar_los_botones_de_la_agenda(): void
     {
         $contenido = $this->get(route('citas.publica.create'))->assertOk()->getContent();
