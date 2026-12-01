@@ -176,6 +176,65 @@ class PortadaPublicaTest extends TestCase
     }
 
     /** 01/12/2026: sin el tratamiento «Valoración» activo no se inventa una duración. */
+    /**
+     * 01/12/2026 (casos extremos): sin horario en Panel › Horarios la franja no inventa
+     * uno (antes mostraba el texto fijo de la configuración y contradecía al pie).
+     */
+    public function test_sin_horario_configurado_la_franja_no_muestra_horario(): void
+    {
+        \App\Models\HorarioAtencion::query()->update(['abierto' => false]);
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $datos = substr($html, strpos($html, 'data-datos-inicio'), 3000);
+
+        $this->assertStringNotContainsString('Horario</dt>', $datos);
+        $this->assertStringNotContainsString(config('dentissa.contacto.horario_texto'), $datos);
+        $this->assertStringContainsString('Consulta disponibilidad al agendar', $html);
+    }
+
+    /** 01/12/2026 (casos extremos): con horarios distintos por día, solo el de hoy y el enlace a la semana. */
+    public function test_con_horarios_distintos_la_franja_muestra_el_de_hoy(): void
+    {
+        $this->travelTo(now()->next('Wednesday')->setTime(8, 0));
+        \App\Models\HorarioAtencion::query()->update(['abierto' => false]);
+        \App\Models\HorarioAtencion::where('dia_semana', 1)->update(['abierto' => true, 'hora_apertura' => 8, 'hora_cierre' => 14]);
+        \App\Models\HorarioAtencion::where('dia_semana', 3)->update(['abierto' => true, 'hora_apertura' => 10, 'hora_cierre' => 20]);
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $datos = substr($html, strpos($html, 'data-datos-inicio'), 3000);
+
+        $this->assertStringContainsString('Hoy de 10:00 a 20:00 hrs', $datos);
+        $this->assertStringContainsString('data-ver-semana', $datos);
+        $this->assertStringNotContainsString('Lunes de 8:00 a 14:00 hrs', $datos);
+        // La semana completa sigue en el pie.
+        $this->assertStringContainsString('Lunes de 8:00 a 14:00 hrs', $html);
+
+        // Con un solo horario para toda la semana va completo y sin enlace.
+        \App\Models\HorarioAtencion::where('dia_semana', 1)->update(['hora_apertura' => 10, 'hora_cierre' => 20]);
+        \App\Models\HorarioAtencion::where('dia_semana', 3)->update(['abierto' => false]);
+        $html = $this->get('/')->assertOk()->getContent();
+        $datos = substr($html, strpos($html, 'data-datos-inicio'), 3000);
+        $this->assertStringContainsString('Lunes de 10:00 a 20:00 hrs', $datos);
+        $this->assertStringNotContainsString('data-ver-semana', $datos);
+    }
+
+    /** 01/12/2026 (casos extremos): iniciales solo con letras y total de opiniones con separador de miles. */
+    public function test_opiniones_con_iniciales_de_letras_y_total_con_miles(): void
+    {
+        $paciente = \App\Models\Paciente::create(['nombre' => '😊 Ana', 'apellido' => 'Pérez', 'telefono' => '55 1234 5670', 'email' => 'ana@example.test']);
+        \App\Models\Testimonio::create(['id_paciente' => $paciente->id, 'calificacion' => 5, 'comentario' => 'Muy buena atención en todo.', 'estado' => 'aprobado', 'fecha_publicacion' => now()]);
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('#aria-hidden="true">AP</span>#', $html);
+
+        $vista = view('partials.portada-testimonios', [
+            'testimonios' => collect(),
+            'calificacion' => (object) ['promedio' => 4.2, 'total' => 1284],
+            'errors' => new \Illuminate\Support\ViewErrorBag,
+        ])->render();
+        $this->assertStringContainsString('promedio de 1,284 opiniones', $vista);
+    }
+
     public function test_sin_valoracion_en_el_catalogo_no_se_muestra_su_duracion(): void
     {
         \App\Models\Tratamiento::create(['nombre' => 'Valoración', 'categoria' => 'Diagnóstico', 'duracion_estimada' => 45, 'precio_referencia' => 300, 'activo' => false]);

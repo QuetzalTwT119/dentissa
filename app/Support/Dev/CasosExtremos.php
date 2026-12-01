@@ -382,6 +382,7 @@ class CasosExtremos
             'canLogin' => true,
             'estadoConsultorio' => $vacio ? null : ['abierto' => false, 'texto' => $peor ? 'Cerrado ahora · abre el miércoles a las 10:00' : 'Abierto hoy hasta las 18:00'],
             'horarioSemanal' => $horario,
+            'horarioHoy' => $vacio ? null : (object) ['hora_apertura' => 9, 'hora_cierre' => $peor ? 21 : 18],
             'servicios' => $servicios,
             'ofertas' => $ofertas,
             'totalOfertas' => $conjunto === 'muchos' ? 14 : $ofertas->count(),

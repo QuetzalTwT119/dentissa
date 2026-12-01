@@ -1408,12 +1408,12 @@ select:not([multiple]):not([size]) {
 }
 
 .portada.con-barra {
-    --alto-barra: 2.25rem;
+    --alto-barra: 2.75rem;
 }
 
 @media (min-width: 640px) {
     .portada.con-barra {
-        --alto-barra: 2.5rem;
+        --alto-barra: 2.75rem;
     }
 }
 
@@ -1687,4 +1687,16 @@ select:not([multiple]):not([size]) {
     .portada main > section:has(+ #agendar) {
         padding-bottom: 7rem;
     }
+}
+
+/*
+ * «Leer completo» de las opiniones (01/12/2026, casos extremos): el componente
+ * x-texto-expandible también se usa en el panel, que no cambia; aquí, en la portada,
+ * el botón llega a 44 px de alto para tocarlo bien en el celular.
+ */
+.portada [data-testimonio-publico] blockquote button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    margin-top: 0.25rem;
 }

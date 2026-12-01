@@ -22,7 +22,7 @@
                 @endphp
                 <p class="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm text-ink-soft" data-calificacion-promedio>
                     <span class="tracking-label text-amber-500" aria-hidden="true">{{ str_repeat('★', $llenas) }}<span class="text-line">{{ str_repeat('★', 5 - $llenas) }}</span></span>
-                    <span><strong class="font-semibold tabular-nums text-ink">{{ number_format($promedio, 1) }}</strong> de 5 · promedio de {{ $totalOpiniones }} {{ $totalOpiniones === 1 ? 'opinión' : 'opiniones' }}</span>
+                    <span><strong class="font-semibold tabular-nums text-ink">{{ number_format($promedio, 1) }}</strong> de 5 · promedio de {{ number_format($totalOpiniones) }} {{ $totalOpiniones === 1 ? 'opinión' : 'opiniones' }}</span>
                 </p>
             @endif
         </div>
@@ -39,7 +39,9 @@
                         @php
                             $paciente = $testimonio->paciente;
                             $nombre = $paciente ? trim($paciente->nombre.' '.mb_substr((string) $paciente->apellido, 0, 1).($paciente->apellido ? '.' : '')) : 'Paciente';
-                            $iniciales = $paciente ? mb_strtoupper(mb_substr($paciente->nombre, 0, 1).mb_substr((string) $paciente->apellido, 0, 1)) : 'P';
+                            // 01/12/2026 (casos extremos): solo letras; «😊 Ana» daba «😊P».
+                            $soloLetras = fn ($texto) => preg_replace('/[^\p{L}]+/u', '', (string) $texto);
+                            $iniciales = mb_strtoupper(mb_substr($soloLetras($paciente?->nombre), 0, 1).mb_substr($soloLetras($paciente?->apellido), 0, 1)) ?: 'P';
                             $estrellas = max(1, min(5, (int) ($testimonio->calificacion ?: 5)));
                         @endphp
                         <figure class="card-boutique flex h-full flex-col p-5 sm:p-6" data-testimonio-publico>

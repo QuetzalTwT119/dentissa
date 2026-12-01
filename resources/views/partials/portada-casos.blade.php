@@ -22,9 +22,10 @@
                 <article class="flex flex-col overflow-hidden rounded-2xl border border-line bg-white" data-caso>
                     <div @class(['grid gap-px bg-line', 'grid-cols-2' => $fotos->count() > 1])>
                         @foreach ($fotos->take(2) as $foto)
-                            <figure class="relative aspect-[4/5] bg-shell">
+                            {{-- 01/12/2026 (casos extremos): con una sola foto, el mismo alto que el par (antes medía el doble). --}}
+                            <figure @class(["relative bg-shell", "aspect-[4/5]" => $fotos->count() > 1, "aspect-[8/5]" => $fotos->count() === 1])>
                                 <img src="{{ asset('storage/'.$foto->url) }}" alt="{{ $caso->titulo }}{{ $fotos->count() > 1 ? ($loop->first ? ' — antes' : ' — después') : '' }}"
-                                     class="absolute inset-0 h-full w-full object-cover" loading="lazy">
+                                     class="absolute inset-0 h-full w-full object-cover" loading="lazy" onerror="this.remove()">
                                 @if ($fotos->count() > 1)
                                     <figcaption class="absolute left-2 top-2 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-ink">{{ $loop->first ? 'Antes' : 'Después' }}</figcaption>
                                 @endif
@@ -34,7 +35,7 @@
                     <div class="flex flex-1 flex-col gap-2 p-5">
                         <h3 class="text-2xl text-tinta [overflow-wrap:anywhere]">{{ $caso->titulo }}</h3>
                         @if (filled($caso->descripcion))
-                            <p class="text-base text-ink-soft">{{ $caso->descripcion }}</p>
+                            <p class="line-clamp-4 text-base text-ink-soft" title="{{ $caso->descripcion }}">{{ $caso->descripcion }}</p>
                         @endif
                     </div>
                 </article>

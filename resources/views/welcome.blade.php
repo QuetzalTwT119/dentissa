@@ -89,7 +89,7 @@
                 <!-- Menú de escritorio (>= 1024px) -->
                 <div class="hidden items-center gap-5 whitespace-nowrap text-sm font-medium text-ink-soft lg:flex xl:gap-7">
                     @foreach ($enlacesSecciones as [$href, $texto])
-                        <a href="{{ $href }}" data-scrollspy-link @if ($loop->first) aria-current="location" @endif class="landing-nav-link relative py-2 transition-colors hover:text-ink after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-brand-500 after:transition-transform after:duration-200">{{ $texto }}</a>
+                        <a href="{{ $href }}" data-scrollspy-link @if ($loop->first) aria-current="location" @endif class="landing-nav-link relative inline-flex min-h-11 items-center transition-colors hover:text-ink after:absolute after:inset-x-0 after:bottom-1.5 after:h-px after:origin-left after:scale-x-0 after:bg-brand-500 after:transition-transform after:duration-200">{{ $texto }}</a>
                     @endforeach
                 </div>
 
@@ -168,16 +168,32 @@
             $lugar = trim((string) preg_replace('/^.*\b\d{5}\s*/', '', $contacto['direccion'] ?? ''));
             // Del catálogo (Tratamientos → «Valoración»); sin ella, no se muestra.
             $duracionValoracion = ($valoracion ?? null)?->duracion_estimada;
+            // Horario (01/12/2026, casos extremos): solo el de Panel › Horarios; sin él no se
+            // muestra (antes salía un texto fijo de la configuración que nadie confirmó y
+            // contradecía al pie). Con un solo horario para toda la semana va completo; con
+            // horarios distintos, solo el de hoy y el enlace a la semana del pie, para que la
+            // franja mida lo mismo con 1 o 7 horarios y siga a la vista en escritorio.
+            $lineasHorario = $horarioSemanal ?? [];
+            $horarioFranja = match (true) {
+                count($lineasHorario) === 0 => null,
+                count($lineasHorario) === 1 => [$lineasHorario[0], null],
+                default => [
+                    ($horarioHoy ?? null)
+                        ? "Hoy de {$horarioHoy->hora_apertura}:00 a {$horarioHoy->hora_cierre}:00 hrs"
+                        : 'Hoy no hay consulta',
+                    ['Ver toda la semana', '#contacto'],
+                ],
+            };
             $datosInicio = array_values(array_filter([
                 $duracionValoracion
-                    ? ['Primera valoración', $duracionValoracion.' minutos', null]
+                    ? ['Primera valoración', $duracionValoracion.' minutos', null, null]
                     : null,
-                ['Horario', ($horarioSemanal ?? []) ? implode(' · ', $horarioSemanal) : ($contacto['horario_texto'] ?? null), null],
+                $horarioFranja ? ['Horario', $horarioFranja[0], null, $horarioFranja[1]] : null,
                 filled($contacto['direccion'] ?? null)
-                    ? ['Dirección', $contacto['direccion'], '#ubicacion']
+                    ? ['Dirección', $contacto['direccion'], '#ubicacion', null]
                     : null,
                 ($pacientesALaVez ?? 1) === 1
-                    ? ['Atención', 'Un paciente a la vez', null]
+                    ? ['Atención', 'Un paciente a la vez', null, null]
                     : null,
             ], fn ($dato) => $dato && filled($dato[1])));
         @endphp
@@ -230,21 +246,31 @@
                 {{-- 01/12/2026: rosa de marca claro (antes blanco): color desde la primera pantalla. --}}
                 <div class="bg-brand-100 text-tinta" data-franja-datos>
                     {{-- pr-20: el botón flotante de ayuda no tapa el último dato. --}}
+                    {{-- 01/12/2026 (casos extremos): desde 1024 px la dirección ocupa dos columnas y
+                         como máximo 2 líneas (completa al pasar el puntero y en «Dónde estamos»),
+                         para que una dirección de 200 caracteres no empuje la franja abajo del borde. --}}
+                    @php
+                        $columnasDatos = count($datosInicio) + (collect($datosInicio)->contains(fn ($dato) => $dato[2] === '#ubicacion') ? 1 : 0);
+                    @endphp
                     <dl @class([
                         'mx-auto grid max-w-7xl 2xl:max-w-[88rem] gap-x-8 gap-y-5 py-7 pl-4 pr-20 sm:grid-cols-2 sm:pl-6 lg:py-8 lg:pl-8',
-                        'lg:grid-cols-4' => count($datosInicio) === 4,
-                        'lg:grid-cols-3' => count($datosInicio) === 3,
+                        'lg:grid-cols-5' => $columnasDatos === 5,
+                        'lg:grid-cols-4' => $columnasDatos === 4,
+                        'lg:grid-cols-3' => $columnasDatos === 3,
                     ]) data-datos-inicio>
-                        @foreach ($datosInicio as [$etiqueta, $valor, $enlace])
-                            <div class="min-w-0">
+                        @foreach ($datosInicio as [$etiqueta, $valor, $enlace, $nota])
+                            <div @class(['min-w-0', 'lg:col-span-2' => $enlace === '#ubicacion'])>
                                 <dt class="text-sm text-ink-soft">{{ $etiqueta }}</dt>
                                 <dd class="mt-1 text-base font-semibold leading-snug text-tinta [overflow-wrap:anywhere] lg:text-lg">
                                     @if ($enlace)
-                                        <a href="{{ $enlace }}" class="inline-flex min-h-11 items-center underline decoration-tinta/25 underline-offset-4 transition-colors hover:text-brand-700 hover:decoration-current">{{ $valor }}</a>
+                                        <a href="{{ $enlace }}" title="{{ $valor }}" class="inline-flex min-h-11 items-center underline decoration-tinta/25 underline-offset-4 transition-colors hover:text-brand-700 hover:decoration-current"><span class="lg:line-clamp-2">{{ $valor }}</span></a>
                                     @else
                                         {{ $valor }}
                                     @endif
                                 </dd>
+                                @if ($nota)
+                                    <dd><a href="{{ $nota[1] }}" class="inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline decoration-brand-700/30 underline-offset-4 hover:decoration-current" data-ver-semana>{{ $nota[0] }}</a></dd>
+                                @endif
                             </div>
                         @endforeach
                     </dl>
@@ -449,12 +475,13 @@
                         @foreach ($fotosGaleria as [$imagen, $titulo, $texto, $columnas])
                             <figure class="min-w-0 {{ $columnas }}" data-foto-galeria>
                                 <div class="h-56 overflow-hidden rounded-2xl bg-shell sm:h-72 lg:h-80">
-                                    <img src="{{ $imagen }}" alt="{{ $titulo }}" class="h-full w-full object-cover" loading="lazy" decoding="async">
+                                    {{-- 01/12/2026 (casos extremos): si el archivo ya no existe, queda el recuadro de color en vez del ícono roto. --}}
+                                    <img src="{{ $imagen }}" alt="{{ $titulo }}" class="h-full w-full object-cover" loading="lazy" decoding="async" onerror="this.remove()">
                                 </div>
                                 <figcaption class="mt-3">
                                     <span class="block text-lg font-semibold text-tinta [overflow-wrap:anywhere]">{{ $titulo }}</span>
                                     @if (filled($texto))
-                                        <span class="mt-1 block max-w-xl text-base text-ink-soft">{{ $texto }}</span>
+                                        <span class="mt-1 block max-w-xl text-base text-ink-soft line-clamp-3" title="{{ $texto }}">{{ $texto }}</span>
                                     @endif
                                 </figcaption>
                             </figure>
@@ -507,7 +534,7 @@
                     </p>
                 </div>
 
-                <div class="flex flex-col gap-3 sm:flex-row lg:shrink-0">
+                <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                     <a href="{{ route('citas.publica.create') }}" class="p-boton !bg-white !text-brand-700 hover:!bg-brand-50">Elegir fecha y horario</a>
                     <a href="{{ $contacto['telefono_enlace'] }}" class="p-boton p-boton--borde tabular-nums" aria-label="Llamar al consultorio: {{ $contacto['telefono'] }}">Llamar · {{ $contacto['telefono'] }}</a>
                 </div>

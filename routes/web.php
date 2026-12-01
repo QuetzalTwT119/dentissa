@@ -167,6 +167,8 @@ Route::get('/', function () {
         'estadoConsultorio' => HorarioAtencion::estadoActual(),
         // El pie muestra el horario configurado en Panel › Horarios (antes decía "por confirmar").
         'horarioSemanal' => HorarioAtencion::lineasSemanales(),
+        // 01/12/2026: con horarios distintos por día, la primera pantalla dice solo el de hoy.
+        'horarioHoy' => HorarioAtencion::where('abierto', true)->where('dia_semana', now()->dayOfWeek)->first(['hora_apertura', 'hora_cierre']),
         // Con sus tratamientos activos: la portada dice cuáles se agendan en línea y cuáles por teléfono.
         'servicios' => Servicio::where('activo', true)
             ->with(['tratamientos' => fn ($q) => $q->where('activo', true)->orderBy('servicios_tratamientos.orden')])
