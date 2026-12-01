@@ -227,7 +227,8 @@
             </div>
 
             @if ($datosInicio)
-                <div class="border-b border-line bg-white text-tinta">
+                {{-- 01/12/2026: rosa de marca claro (antes blanco): color desde la primera pantalla. --}}
+                <div class="bg-brand-100 text-tinta" data-franja-datos>
                     {{-- pr-20: el botón flotante de ayuda no tapa el último dato. --}}
                     <dl @class([
                         'mx-auto grid max-w-7xl 2xl:max-w-[88rem] gap-x-8 gap-y-5 py-7 pl-4 pr-20 sm:grid-cols-2 sm:pl-6 lg:py-8 lg:pl-8',
@@ -236,7 +237,7 @@
                     ]) data-datos-inicio>
                         @foreach ($datosInicio as [$etiqueta, $valor, $enlace])
                             <div class="min-w-0">
-                                <dt class="text-sm text-muted">{{ $etiqueta }}</dt>
+                                <dt class="text-sm text-ink-soft">{{ $etiqueta }}</dt>
                                 <dd class="mt-1 text-base font-semibold leading-snug text-tinta [overflow-wrap:anywhere] lg:text-lg">
                                     @if ($enlace)
                                         <a href="{{ $enlace }}" class="inline-flex min-h-11 items-center underline decoration-tinta/25 underline-offset-4 transition-colors hover:text-brand-700 hover:decoration-current">{{ $valor }}</a>
@@ -263,10 +264,13 @@
             // foto medía más de 800 px de ancho en 1920).
             $pocosServicios = $servicios->isNotEmpty() && $servicios->count() <= 2;
         @endphp
-        <section id="servicios" aria-labelledby="titulo-servicios" @class([
+        {{-- 01/12/2026: fondo rosa muy claro a todo el ancho (ritmo de color de la portada);
+             las tarjetas quedan blancas encima. --}}
+        <section id="servicios" aria-labelledby="titulo-servicios" class="bg-brand-50">
+          <div @class([
             'mx-auto max-w-7xl 2xl:max-w-[88rem] px-4 py-20 sm:px-6 lg:px-8 lg:py-28',
             'lg:grid lg:grid-cols-3 lg:gap-x-4' => $pocosServicios,
-        ])>
+          ])>
             <div @class(['lg:pr-10' => $pocosServicios])>
                 <h2 id="titulo-servicios" class="text-4xl text-tinta sm:text-5xl">Tratamientos</h2>
 
@@ -362,6 +366,7 @@
                     </div>
                 </div>
             @endif
+          </div>
         </section>
 
         <!-- ============ La clínica ============ -->
