@@ -32,6 +32,9 @@ export default {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
                 // Títulos: Fraunces, serif cálida para el tono boutique.
                 serif: ['Fraunces', 'Georgia', 'Cambria', 'serif'],
+                // 01/12/2026 Sitio público (dirección "Retrato"): una sola grotesca para
+                // títulos y texto. El panel interno sigue con Figtree y Fraunces.
+                portada: ['"Schibsted Grotesk"', ...defaultTheme.fontFamily.sans],
             },
             /*
              * Escala tipográfica (Fase 1). Cada nivel define tamaño, interlineado
@@ -66,6 +69,8 @@ export default {
                 ink: token('ink'),          // texto principal
                 'ink-soft': token('ink-soft'), // texto secundario
                 muted: token('muted'),      // texto de apoyo (cumple 4.5:1 sobre crema)
+                // Sitio público (01/12/2026): tinta casi negra para las franjas oscuras.
+                tinta: '#161314',
 
                 // Paleta corporativa Melissa López N. — Odontología Integral
                 brand: {

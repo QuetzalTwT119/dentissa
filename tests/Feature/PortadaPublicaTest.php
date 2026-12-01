@@ -14,10 +14,13 @@ class PortadaPublicaTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('Dra. Melissa López')
-            ->assertSee('explicada paso a paso')
-            ->assertSee('Agendar mi cita')
+            // 01/12/2026 (dirección "Retrato"): el título es el nombre de la doctora;
+            // ya no la frase con la palabra en cursiva ("sin prisas").
+            ->assertSeeInOrder(['id="titulo-inicio"', 'Dra. Melissa López N.'], false)
+            ->assertDontSee('explicada paso a paso')
+            ->assertSee('Agendar cita')
             ->assertDontSee('Agendar mi valoración')
-            ->assertSee('¿Prefieres llamar?')
+            ->assertSee('Llamar · '.config('dentissa.contacto.telefono'))
             ->assertSee(config('dentissa.contacto.telefono_enlace'))
             ->assertSee('Elegir fecha y horario')
             ->assertSee(route('citas.publica.create'))
@@ -144,7 +147,57 @@ class PortadaPublicaTest extends TestCase
     {
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('/<a[^>]*class="[^"]*\bw-full\b[^"]*\bsm:w-auto\b[^"]*"[^>]*data-hero-telefono/', $html);
+        // 01/12/2026: los dos botones van en columna (ancho completo) en celular y en fila desde 640 px.
+        $this->assertMatchesRegularExpression('/class="[^"]*\bflex-col\b[^"]*\bsm:flex-row\b[^"]*">\s*<a[^>]*>Agendar cita<\/a>.*?data-hero-telefono/s', $html);
+    }
+
+    /**
+     * 01/12/2026 (criterio de aceptación del rediseño): la primera pantalla dice la
+     * duración de la valoración (del catálogo), el horario, la dirección y el
+     * teléfono, sin datos fijos en la vista.
+     */
+    public function test_la_primera_pantalla_muestra_los_datos_que_busca_un_paciente(): void
+    {
+        \App\Models\Tratamiento::create(['nombre' => 'Valoración', 'categoria' => 'Diagnóstico', 'duracion_estimada' => 45, 'precio_referencia' => 300, 'activo' => true]);
+        // La migración ya siembra la semana: solo el lunes abierto, un paciente a la vez.
+        \App\Models\HorarioAtencion::query()->update(['abierto' => false]);
+        \App\Models\HorarioAtencion::where('dia_semana', 1)->update(['abierto' => true, 'hora_apertura' => 9, 'hora_cierre' => 18, 'capacidad_simultanea' => 1]);
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $datos = substr($html, strpos($html, 'data-datos-inicio'), 3000);
+
+        $this->assertStringContainsString('45 minutos', $datos);
+        $this->assertStringContainsString('Lunes de 9:00 a 18:00 hrs', $datos);
+        $this->assertStringContainsString(e(config('dentissa.contacto.direccion')), $datos);
+        $this->assertStringContainsString('Un paciente a la vez', $datos);
+        $this->assertStringContainsString('Llamar · '.config('dentissa.contacto.telefono'), $html);
+    }
+
+    /** 01/12/2026: sin el tratamiento «Valoración» activo no se inventa una duración. */
+    public function test_sin_valoracion_en_el_catalogo_no_se_muestra_su_duracion(): void
+    {
+        \App\Models\Tratamiento::create(['nombre' => 'Valoración', 'categoria' => 'Diagnóstico', 'duracion_estimada' => 45, 'precio_referencia' => 300, 'activo' => false]);
+
+        $this->get('/')->assertOk()
+            ->assertSee('data-datos-inicio', false)
+            ->assertDontSee('Primera valoración')
+            ->assertDontSee('45 minutos');
+    }
+
+    /** 01/12/2026: la dirección "Retrato" usa su fuente local y no los rasgos genéricos de antes. */
+    public function test_la_primera_pantalla_usa_la_fuente_local_y_no_los_rasgos_genericos(): void
+    {
+        $html = $this->get('/')->assertOk()
+            ->assertSee('/fonts/schibsted-grotesk-latin-800-normal.woff2', false)
+            ->assertDontSee('Atención humana y sin prisas')
+            ->getContent();
+
+        $desde = strpos($html, 'id="inicio"');
+        $inicio = substr($html, $desde, strpos($html, '</section>', $desde) - $desde);
+        $this->assertStringNotContainsString('eyebrow', $inicio);
+        $this->assertStringNotContainsString('<em', $inicio);
+        $this->assertStringNotContainsString('btn-brand', $inicio);
+        $this->assertFileExists(public_path('fonts/schibsted-grotesk-latin-800-normal.woff2'));
     }
 
     /** 25/11/2026 (QA en producción): las fotos pesaban ~650 KB cada una (5 MB la portada). */
@@ -206,8 +259,6 @@ class PortadaPublicaTest extends TestCase
     public function test_los_textos_de_la_portada_siguen_el_estilo_del_espanol(): void
     {
         $html = $this->get('/')->assertOk()
-            ->assertSee('Atención humana y sin prisas')
-            ->assertSee('Instrumental estéril y preciso')
             ->assertSee('Reserva fácil y rápida')
             ->assertSee('para tu cita en Dentissa')
             ->assertDontSee('para tu valoración en Dentissa')

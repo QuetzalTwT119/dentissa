@@ -51,6 +51,7 @@ use App\Models\Oferta;
 use App\Models\PreguntaFrecuente;
 use App\Models\Servicio;
 use App\Models\Testimonio;
+use App\Models\Tratamiento;
 use App\Services\RespuestaRecordatorioService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -202,6 +203,9 @@ Route::get('/', function () {
         // se atienden a la vez, para que la portada diga lo que de verdad pasa.
         'fotoInicio' => DatosConsultorio::fotoInicio(),
         'pacientesALaVez' => (int) (HorarioAtencion::where('abierto', true)->max('capacidad_simultanea') ?: 1),
+        // 01/12/2026: la primera pantalla dice cuánto dura la valoración, tomada del
+        // catálogo (Tratamientos). Si no existe o está apagada, no se muestra.
+        'duracionValoracion' => Tratamiento::where('activo', true)->where('nombre', 'Valoración')->value('duracion_estimada'),
     ]);
 });
 

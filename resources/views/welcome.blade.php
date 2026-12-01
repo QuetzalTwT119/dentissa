@@ -8,9 +8,10 @@
     <title>Dentissa — Odontología Integral | Dra. Melissa López N.</title>
     @include('partials.meta-compartir')
 
-    <!-- Tipografía local: Figtree (texto), Fraunces (títulos), Fraunces itálica (firma) -->
-    <link rel="preload" href="/fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/fraunces-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- Tipografía local (01/12/2026, dirección "Retrato"): Schibsted Grotesk para todo;
+         Fraunces itálica solo en la firma del logotipo. -->
+    <link rel="preload" href="/fonts/schibsted-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/fraunces-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin>
 
     <!-- Tailwind CSS y Scripts -->
@@ -39,7 +40,7 @@
         }
     </style>
 </head>
-<body class="bg-cream font-sans text-ink antialiased">
+<body @class(['portada bg-white font-portada text-tinta antialiased', 'con-barra' => $ofertaBarra ?? null])>
     {{-- 27/11/2026: un solo botón flotante; WhatsApp y llamar van en su menú. --}}
     <x-asistente-chat />
 
@@ -60,24 +61,6 @@
         // Lleva al acceso del personal: los pacientes no tienen cuenta (24/11/2026, antes "Portal Paciente").
         $textoPortal = auth()->check() ? 'Ir al panel' : 'Acceso del personal';
 
-        $beneficios = [
-            [
-                'titulo' => 'Atención humana y sin prisas',
-                'texto' => 'Cada consulta está programada con el tiempo exacto para escucharte, resolver dudas y atenderte con calma.',
-                'icono' => 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z',
-            ],
-            [
-                'titulo' => 'Instrumental estéril y preciso',
-                'texto' => 'Bioseguridad de nivel clínico con instrumental empaquetado y tecnología para procedimientos cómodos.',
-                'icono' => 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
-            ],
-            [
-                'titulo' => 'Diagnóstico transparente',
-                'texto' => 'Explicación clara con tu expediente clínico digital, sin tratamientos innecesarios ni costos ocultos.',
-                'icono' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4',
-            ],
-        ];
-
         $tratamientos = [
             ['01', 'Valoración integral', 'Revisión clínica completa, exploración intraoral y diagnóstico personalizado con un enfoque preventivo y cuidadoso.', '30 min', 'Enfoque', 'Diagnóstico claro', false],
             ['02', 'Limpieza dental profunda', 'Eliminación de sarro y placa mediante ultrasonido suave, profilaxis y pulido para encías sanas y aliento fresco.', '1 hora', 'Frecuencia', 'Cada 6 meses', false],
@@ -97,15 +80,22 @@
     @include('partials.portada-barra-promocion')
 
     <!-- ============ Navegación ============ -->
-    <header x-data="{ mobileMenuOpen: false }" class="sticky top-0 z-40 pt-[env(safe-area-inset-top)] border-b border-line/70 bg-cream/90 backdrop-blur-md supports-[backdrop-filter]:bg-cream/75">
+    {{-- 01/12/2026: transparente mientras está sobre la foto de la primera pantalla
+         (data-sobre-foto); al bajar o con el menú abierto se vuelve sólido. --}}
+    <header x-data="{ mobileMenuOpen: false, arriba: true }"
+            x-init="arriba = window.scrollY < 24"
+            @scroll.window.passive="arriba = window.scrollY < 24"
+            :data-sobre-foto="arriba && ! mobileMenuOpen ? '' : null"
+            data-sobre-foto
+            class="portada-cabecera sticky top-0 z-40 pt-[env(safe-area-inset-top)]">
         <div class="mx-auto max-w-7xl 2xl:max-w-[88rem] px-4 sm:px-6 lg:px-8">
             <nav class="flex h-[4.5rem] items-center justify-between gap-2 sm:gap-4" aria-label="Navegación principal">
 
                 <!-- Marca global (x-marca) -->
-                <x-marca :href="url('/')" aria-label="Dra. Melissa López, Odontología Integral: ir al inicio" />
+                <x-marca :href="url('/')" texto-desde="xl" aria-label="Dra. Melissa López, Odontología Integral: ir al inicio" />
 
                 <!-- Menú de escritorio (>= 1024px) -->
-                <div class="hidden items-center gap-7 whitespace-nowrap text-sm font-medium text-ink-soft xl:flex">
+                <div class="hidden items-center gap-5 whitespace-nowrap text-sm font-medium text-ink-soft lg:flex xl:gap-7">
                     @foreach ($enlacesSecciones as [$href, $texto])
                         <a href="{{ $href }}" data-scrollspy-link @if ($loop->first) aria-current="location" @endif class="landing-nav-link relative py-2 transition-colors hover:text-ink after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-brand-500 after:transition-transform after:duration-200">{{ $texto }}</a>
                     @endforeach
@@ -114,18 +104,15 @@
                 <!-- Acciones -->
                 <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
                     {{-- 27/11/2026: se probó el teléfono aquí en pantallas grandes y el usuario pidió quitarlo. --}}
-                    <a href="{{ $urlPortal }}" class="hidden min-h-11 items-center rounded-full px-4 text-sm font-semibold text-ink-soft transition-colors hover:text-brand-700 sm:inline-flex">{{ $textoPortal }}</a>
+                    <a href="{{ $urlPortal }}" data-acceso-personal class="hidden min-h-11 items-center rounded-full px-4 text-sm font-semibold text-ink-soft transition-colors hover:text-brand-700 sm:inline-flex">{{ $textoPortal }}</a>
 
-                    <a href="{{ route('citas.publica.create') }}" class="btn-brand !hidden sm:!inline-flex">
-                        {!! $iconoCalendario !!}
-                        <span>Agendar Cita</span>
-                    </a>
+                    <a href="{{ route('citas.publica.create') }}" class="p-boton !hidden !min-h-11 !px-5 !text-sm sm:!inline-flex">Agendar cita</a>
 
                     {{-- 27/11/2026: llamar sin bajar en el celular (en un 360×640 el teléfono de la
                          bienvenida queda abajo del borde); desde 640 px ya se ve "Agendar Cita". --}}
                     <a href="{{ $contacto['telefono_enlace'] }}" data-llamar-encabezado
                        aria-label="Llamar al consultorio: {{ $contacto['telefono'] }}"
-                       class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-white text-brand-600 transition-colors hover:text-brand-700 max-[359px]:hidden sm:hidden">
+                       class="p-circulo inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-white text-brand-600 transition-colors hover:text-brand-700 max-[359px]:hidden sm:hidden">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5.5A2.5 2.5 0 0 1 5.5 3h1.6a1 1 0 0 1 .95.68l1.2 3.6a1 1 0 0 1-.5 1.2l-1.8.9a11 11 0 0 0 5.6 5.6l.9-1.8a1 1 0 0 1 1.2-.5l3.6 1.2a1 1 0 0 1 .68.95v1.6A2.5 2.5 0 0 1 18.5 21h-.5C9.7 21 3 14.3 3 6v-.5z"/></svg>
                     </a>
 
@@ -135,7 +122,7 @@
                             :aria-expanded="mobileMenuOpen.toString()"
                             :aria-label="mobileMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'"
                             aria-controls="mobile-navigation-menu"
-                            class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-ink transition-colors hover:text-brand-700 xl:hidden">
+                            class="p-circulo inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-ink transition-colors hover:text-brand-700 lg:hidden">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path :class="{'hidden': mobileMenuOpen, 'inline-flex': !mobileMenuOpen}" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h16M4 12h16M4 17h16" />
                             <path :class="{'hidden': !mobileMenuOpen, 'inline-flex': mobileMenuOpen}" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12" />
@@ -157,7 +144,7 @@
              x-transition:leave-end="opacity-0"
              @click.outside="mobileMenuOpen = false"
              @keydown.escape.window="mobileMenuOpen = false"
-             class="max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain border-t border-line bg-cream px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-lift xl:hidden">
+             class="max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain border-t border-line bg-white px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-lift lg:hidden">
 
             <nav class="flex flex-col gap-1 text-base font-medium text-ink" aria-label="Menú móvil">
                 @foreach ($enlacesSecciones as [$href, $texto])
@@ -169,33 +156,40 @@
             </nav>
 
             <div class="mt-4 grid gap-2.5 border-t border-line pt-4">
-                <a href="{{ route('citas.publica.create') }}" @click="mobileMenuOpen = false" class="btn-brand w-full py-3">
-                    {!! $iconoCalendario !!}
-                    <span>Agendar Cita</span>
-                </a>
-                <a href="{{ $urlPortal }}" @click="mobileMenuOpen = false" class="btn-secondary w-full py-3">{{ $textoPortal }}</a>
+                <a href="{{ route('citas.publica.create') }}" @click="mobileMenuOpen = false" class="p-boton w-full">Agendar cita</a>
+                <a href="{{ $urlPortal }}" @click="mobileMenuOpen = false" class="p-boton p-boton--borde w-full text-tinta">{{ $textoPortal }}</a>
             </div>
         </div>
     </header>
 
     <main>
-        <!-- ============ Hero ============ -->
+        <!-- ============ Primera pantalla: retrato ============ -->
         {{--
-            "Panorámica": la foto real del consultorio ocupa la derecha y su orilla
-            izquierda se funde con la crema; el texto vive en el 40 % izquierdo para
-            no quedar nunca encima de la doctora ni de la paciente. En celular y
-            tableta la foto va arriba y el texto debajo.
+            01/12/2026 Dirección "Retrato": la foto llena la pantalla bajo el encabezado
+            transparente, el nombre de la doctora es el título y una franja oscura
+            cierra con los datos que un paciente busca primero (valoración, horario,
+            dirección). Todo sale de la configuración y del catálogo: nada fijo.
+            La foto de fábrica es de catálogo y NO es la doctora: su texto alternativo
+            no dice que lo sea. Ella sube la real en Contenido → Galería.
         --}}
-        <section id="inicio" aria-labelledby="titulo-inicio" class="relative overflow-hidden lg:flex lg:min-h-[min(46rem,calc(100dvh-4.5rem))] lg:items-center">
-            {{-- 26/11/2026: en celular 2:1 (antes 4:3); en un 360×640 el botón "Agendar mi cita" quedaba abajo del borde. --}}
-            {{-- 27/11/2026: con la barra de promoción arriba, 5:2 en celular para que el botón siga a la vista. --}}
-            <div @class([
-                'relative sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:left-[44%] lg:right-0 lg:aspect-auto',
-                'aspect-[5/2]' => $ofertaBarra ?? null,
-                'aspect-[2/1]' => ! ($ofertaBarra ?? null),
-            ])>
-                {{-- 25/11/2026: la de fábrica es de catálogo; la doctora sube la real en Contenido → Galería.
-                     26/11/2026: la de fábrica va en WebP (52 KB en vez de 97 KB) con el JPG de respaldo. --}}
+        @php
+            $lugar = trim((string) preg_replace('/^.*\b\d{5}\s*/', '', $contacto['direccion'] ?? ''));
+            $datosInicio = array_values(array_filter([
+                $duracionValoracion ?? null
+                    ? ['Primera valoración', $duracionValoracion.' minutos', null]
+                    : null,
+                ['Horario', ($horarioSemanal ?? []) ? implode(' · ', $horarioSemanal) : ($contacto['horario_texto'] ?? null), null],
+                filled($contacto['direccion'] ?? null)
+                    ? ['Dirección', $contacto['direccion'], '#ubicacion']
+                    : null,
+                ($pacientesALaVez ?? 1) === 1
+                    ? ['Atención', 'Un paciente a la vez', null]
+                    : null,
+            ], fn ($dato) => $dato && filled($dato[1])));
+        @endphp
+        <section id="inicio" aria-labelledby="titulo-inicio" class="portada-inicio relative isolate flex flex-col bg-tinta text-white">
+            <div class="portada-inicio__foto relative flex flex-1 flex-col">
+                {{-- 25/11/2026: la de fábrica va en WebP con el JPG de respaldo; la real, tal cual. --}}
                 <picture>
                     @unless ($fotoInicio ?? null)
                         <source type="image/webp" srcset="{{ asset('images/dentissa/hero-inicio.webp') }}">
@@ -203,61 +197,60 @@
                     <img src="{{ ($fotoInicio ?? null) ? asset('storage/'.$fotoInicio) : asset('images/dentissa/hero-inicio.jpg') }}"
                          alt="{{ ($fotoInicio ?? null) ? 'El consultorio de la Dra. Melissa López' : 'Una dentista conversa con su paciente en el sillón dental' }}"
                          width="1376" height="768" fetchpriority="high"
-                         class="absolute inset-0 h-full w-full object-cover object-[70%_40%] lg:object-[72%_40%]">
+                         class="absolute inset-0 -z-20 h-full w-full object-cover object-[68%_35%]">
                 </picture>
-                <div aria-hidden="true" class="absolute inset-0 hidden bg-[linear-gradient(90deg,rgb(var(--c-cream))_0%,rgb(var(--c-cream)/0.7)_12%,rgb(var(--c-cream)/0)_32%)] lg:block"></div>
-            </div>
+                <div aria-hidden="true" class="portada-inicio__velo absolute inset-0 -z-10"></div>
 
-            <div class="relative mx-auto w-full max-w-7xl 2xl:max-w-[88rem] px-4 pb-14 pt-6 sm:px-6 sm:pt-10 lg:px-8 lg:py-20">
-                <div class="max-w-xl lg:max-w-[min(34rem,40%)]">
-                    <p class="hero-entra eyebrow">Odontología integral y estética</p>
-
-                    <h1 id="titulo-inicio" class="hero-entra mt-5 max-w-[13ch] text-display text-ink [animation-delay:50ms]">
-                        Una consulta <em class="font-medium italic text-brand-600">sin prisas</em>, explicada paso a paso.
+                <div class="mx-auto mt-auto w-full max-w-7xl 2xl:max-w-[88rem] px-4 pb-10 pt-[calc(var(--alto-cabecera)+3rem)] sm:px-6 lg:px-8 lg:pb-12">
+                    <h1 id="titulo-inicio" class="hero-entra portada-nombre max-w-[11ch]">
+                        Dra. Melissa López N.
                     </h1>
 
-                    <p class="hero-entra mt-5 text-body text-ink-soft [animation-delay:100ms] sm:text-lead">
-                        Te escuchamos, te explicamos tu diagnóstico con calma y decides sin presión. Así se siente ir al dentista con la Dra. Melissa López.
+                    <p class="hero-entra mt-4 max-w-[36ch] text-lg text-white/90 [animation-delay:50ms] sm:text-xl">
+                        {{ Str::finish('Odontología integral'.($lugar ? ' en '.$lugar : ''), '.') }} Agenda en línea o por teléfono.
                     </p>
-                </div>
 
-                <div class="hero-entra mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 [animation-delay:150ms] sm:mt-8">
-                    <a href="{{ route('citas.publica.create') }}" class="btn-brand group px-7 py-3.5 text-callout">
-                        {{-- Mismo destino que "Agendar Cita" de arriba (24/11/2026, antes "Agendar mi valoración"). --}}
-                        <span>Agendar mi cita</span>
-                        <span class="transition-transform duration-200 ease-out group-hover:translate-x-0.5">{!! $iconoFlecha !!}</span>
-                    </a>
-                    {{-- 25/11/2026: en celular va debajo del botón; a la derecha lo tapaban los botones flotantes (WhatsApp y asistente). --}}
-                    <a href="{{ $contacto['telefono_enlace'] }}" class="inline-flex min-h-11 w-full flex-col justify-center rounded-lg text-footnote text-muted transition-colors hover:text-brand-700 sm:w-auto" data-hero-telefono>
-                        ¿Prefieres llamar?
-                        <span class="text-callout font-semibold tabular-nums text-ink">{{ $contacto['telefono'] }}</span>
-                    </a>
-                </div>
-
-                @if ($estadoConsultorio)
-                    <p class="hero-entra mt-7 inline-flex items-center gap-2 text-sm text-ink-soft [animation-delay:200ms]">
-                        <span class="h-1.5 w-1.5 shrink-0 rounded-full {{ $estadoConsultorio['abierto'] ? 'bg-sage-500' : 'bg-field' }}" aria-hidden="true"></span>
-                        {{ $estadoConsultorio['texto'] }}
-                    </p>
-                @endif
-            </div>
-        </section>
-
-        <!-- ============ Beneficios ============ -->
-        <section aria-label="Beneficios" class="border-y border-line/80 bg-white">
-            <div class="mx-auto grid max-w-7xl 2xl:max-w-[88rem] gap-px overflow-hidden px-4 sm:px-6 md:grid-cols-3 lg:px-8">
-                @foreach ($beneficios as $beneficio)
-                    <div class="flex items-start gap-4 py-7 md:px-6 md:py-10 md:first:pl-0 md:[&:not(:first-child)]:border-l md:[&:not(:first-child)]:border-line/80 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-line/80 md:[&:not(:first-child)]:border-t-0">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl {{ $loop->last ? 'bg-sage-50 text-sage-600' : 'bg-peach-50 text-brand-600' }}">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="{{ $beneficio['icono'] }}"/></svg>
-                        </span>
-                        <div class="min-w-0">
-                            <h3 class="font-serif text-title-3 font-medium text-ink">{{ $beneficio['titulo'] }}</h3>
-                            <p class="mt-1.5 text-callout text-muted">{{ $beneficio['texto'] }}</p>
-                        </div>
+                    <div class="hero-entra mt-7 flex flex-col gap-3 [animation-delay:100ms] sm:flex-row sm:flex-wrap">
+                        <a href="{{ route('citas.publica.create') }}" class="p-boton">Agendar cita</a>
+                        {{-- 25/11/2026: en celular va debajo del botón; a la derecha lo tapaba el botón flotante. --}}
+                        <a href="{{ $contacto['telefono_enlace'] }}" class="p-boton p-boton--borde tabular-nums" data-hero-telefono
+                           aria-label="Llamar al consultorio: {{ $contacto['telefono'] }}">
+                            Llamar · {{ $contacto['telefono'] }}
+                        </a>
                     </div>
-                @endforeach
+
+                    @if ($estadoConsultorio)
+                        <p class="hero-entra mt-5 inline-flex items-center gap-2 text-sm text-white/85 [animation-delay:150ms]">
+                            <span class="h-2 w-2 shrink-0 rounded-full {{ $estadoConsultorio['abierto'] ? 'bg-brand-300' : 'bg-white/40' }}" aria-hidden="true"></span>
+                            {{ $estadoConsultorio['texto'] }}
+                        </p>
+                    @endif
+                </div>
             </div>
+
+            @if ($datosInicio)
+                <div class="border-t border-white/10 bg-tinta">
+                    {{-- pr-20: el botón flotante de ayuda no tapa el último dato. --}}
+                    <dl @class([
+                        'mx-auto grid max-w-7xl 2xl:max-w-[88rem] gap-x-8 gap-y-5 py-7 pl-4 pr-20 sm:grid-cols-2 sm:pl-6 lg:py-8 lg:pl-8',
+                        'lg:grid-cols-4' => count($datosInicio) === 4,
+                        'lg:grid-cols-3' => count($datosInicio) === 3,
+                    ]) data-datos-inicio>
+                        @foreach ($datosInicio as [$etiqueta, $valor, $enlace])
+                            <div class="min-w-0">
+                                <dt class="text-sm text-white/65">{{ $etiqueta }}</dt>
+                                <dd class="mt-1 text-base font-semibold leading-snug text-white [overflow-wrap:anywhere] lg:text-lg">
+                                    @if ($enlace)
+                                        <a href="{{ $enlace }}" class="inline-flex min-h-11 items-center underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white">{{ $valor }}</a>
+                                    @else
+                                        {{ $valor }}
+                                    @endif
+                                </dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </div>
+            @endif
         </section>
 
         <!-- ============ Tratamientos ============ -->
