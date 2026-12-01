@@ -187,26 +187,30 @@
                     : null,
             ], fn ($dato) => $dato && filled($dato[1])));
         @endphp
-        <section id="inicio" aria-labelledby="titulo-inicio" class="portada-inicio relative isolate flex flex-col bg-tinta text-white">
+        {{-- 01/12/2026 (el usuario la vio muy oscura): en celular la foto va arriba, limpia,
+             y el texto debajo sobre blanco; desde 640 px el texto va encima de la foto. --}}
+        <section id="inicio" aria-labelledby="titulo-inicio" class="portada-inicio relative isolate flex flex-col bg-white text-tinta sm:text-white">
             <div class="portada-inicio__foto relative flex flex-1 flex-col">
-                {{-- 25/11/2026: la de fábrica va en WebP con el JPG de respaldo; la real, tal cual. --}}
-                <picture>
-                    @unless ($fotoInicio ?? null)
-                        <source type="image/webp" srcset="{{ asset('images/dentissa/hero-inicio.webp') }}">
-                    @endunless
-                    <img src="{{ ($fotoInicio ?? null) ? asset('storage/'.$fotoInicio) : asset('images/dentissa/hero-inicio.jpg') }}"
-                         alt="{{ ($fotoInicio ?? null) ? 'El consultorio de la Dra. Melissa López' : 'Una dentista conversa con su paciente en el sillón dental' }}"
-                         width="1376" height="768" fetchpriority="high"
-                         class="absolute inset-0 -z-20 h-full w-full object-cover object-[68%_35%]">
-                </picture>
-                <div aria-hidden="true" class="portada-inicio__velo absolute inset-0 -z-10"></div>
+                <div class="portada-inicio__marco">
+                    {{-- 25/11/2026: la de fábrica va en WebP con el JPG de respaldo; la real, tal cual. --}}
+                    <picture>
+                        @unless ($fotoInicio ?? null)
+                            <source type="image/webp" srcset="{{ asset('images/dentissa/hero-inicio.webp') }}">
+                        @endunless
+                        <img src="{{ ($fotoInicio ?? null) ? asset('storage/'.$fotoInicio) : asset('images/dentissa/hero-inicio.jpg') }}"
+                             alt="{{ ($fotoInicio ?? null) ? 'El consultorio de la Dra. Melissa López' : 'Una dentista conversa con su paciente en el sillón dental' }}"
+                             width="1376" height="768" fetchpriority="high"
+                             class="absolute inset-0 h-full w-full object-cover object-[68%_35%]">
+                    </picture>
+                    <div aria-hidden="true" class="portada-inicio__velo absolute inset-0"></div>
+                </div>
 
-                <div class="mx-auto mt-auto w-full max-w-7xl 2xl:max-w-[88rem] px-4 pb-10 pt-[calc(var(--alto-cabecera)+3rem)] sm:px-6 lg:px-8 lg:pb-12">
+                <div class="mx-auto mt-auto w-full max-w-7xl 2xl:max-w-[88rem] px-4 pb-8 pt-6 sm:px-6 sm:pb-10 sm:pt-[calc(var(--alto-cabecera)+3rem)] lg:px-8 lg:pb-12">
                     <h1 id="titulo-inicio" class="hero-entra portada-nombre max-w-[11ch]">
                         Dra. Melissa López N.
                     </h1>
 
-                    <p class="hero-entra mt-4 max-w-[36ch] text-lg text-white/90 [animation-delay:50ms] sm:text-xl">
+                    <p class="hero-entra mt-4 max-w-[36ch] text-lg text-ink-soft [animation-delay:50ms] sm:text-xl sm:text-white/90">
                         {{ Str::finish('Odontología integral'.($lugar ? ' en '.$lugar : ''), '.') }} Agenda en línea o por teléfono.
                     </p>
 
@@ -220,8 +224,8 @@
                     </div>
 
                     @if ($estadoConsultorio)
-                        <p class="hero-entra mt-5 inline-flex items-center gap-2 text-sm text-white/85 [animation-delay:150ms]">
-                            <span class="h-2 w-2 shrink-0 rounded-full {{ $estadoConsultorio['abierto'] ? 'bg-brand-300' : 'bg-white/40' }}" aria-hidden="true"></span>
+                        <p class="hero-entra mt-5 inline-flex items-center gap-2 text-sm text-ink-soft [animation-delay:150ms] sm:text-white/85">
+                            <span class="h-2 w-2 shrink-0 rounded-full {{ $estadoConsultorio['abierto'] ? 'bg-brand-500 sm:bg-brand-300' : 'bg-field sm:bg-white/40' }}" aria-hidden="true"></span>
                             {{ $estadoConsultorio['texto'] }}
                         </p>
                     @endif
@@ -229,7 +233,7 @@
             </div>
 
             @if ($datosInicio)
-                <div class="border-t border-white/10 bg-tinta">
+                <div class="border-b border-line bg-white text-tinta">
                     {{-- pr-20: el botón flotante de ayuda no tapa el último dato. --}}
                     <dl @class([
                         'mx-auto grid max-w-7xl 2xl:max-w-[88rem] gap-x-8 gap-y-5 py-7 pl-4 pr-20 sm:grid-cols-2 sm:pl-6 lg:py-8 lg:pl-8',
@@ -238,10 +242,10 @@
                     ]) data-datos-inicio>
                         @foreach ($datosInicio as [$etiqueta, $valor, $enlace])
                             <div class="min-w-0">
-                                <dt class="text-sm text-white/65">{{ $etiqueta }}</dt>
-                                <dd class="mt-1 text-base font-semibold leading-snug text-white [overflow-wrap:anywhere] lg:text-lg">
+                                <dt class="text-sm text-muted">{{ $etiqueta }}</dt>
+                                <dd class="mt-1 text-base font-semibold leading-snug text-tinta [overflow-wrap:anywhere] lg:text-lg">
                                     @if ($enlace)
-                                        <a href="{{ $enlace }}" class="inline-flex min-h-11 items-center underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white">{{ $valor }}</a>
+                                        <a href="{{ $enlace }}" class="inline-flex min-h-11 items-center underline decoration-tinta/25 underline-offset-4 transition-colors hover:text-brand-700 hover:decoration-current">{{ $valor }}</a>
                                     @else
                                         {{ $valor }}
                                     @endif

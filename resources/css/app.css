@@ -1525,16 +1525,33 @@ select:not([multiple]):not([size]) {
 }
 
 /*
- * Primera pantalla: la foto llena la pantalla (debajo del encabezado
- * transparente) y la franja de datos cierra abajo. En escritorio todo cabe sin
- * desplazarse: nombre, botones, horario, dirección, teléfono y valoración.
+ * Primera pantalla. En celular (< 640 px) la foto ocupa la mitad de arriba,
+ * limpia, y el nombre con los botones van debajo sobre blanco: así nada tapa
+ * la cara ni hace falta un velo oscuro (01/12/2026, el usuario la vio muy
+ * oscura). Desde 640 px la foto llena la pantalla bajo el encabezado
+ * transparente y el texto va encima. En escritorio todo cabe sin desplazarse:
+ * nombre, botones, horario, dirección, teléfono y valoración.
  */
 .portada-inicio {
     margin-top: calc(var(--alto-cabecera) * -1);
 }
 
-.portada-inicio__foto {
-    min-height: calc(100svh - var(--alto-barra));
+.portada-inicio__marco {
+    position: relative;
+    height: max(18rem, 50svh);
+}
+
+@media (min-width: 640px) {
+    .portada-inicio__marco {
+        position: absolute;
+        inset: 0;
+        z-index: -10;
+        height: auto;
+    }
+
+    .portada-inicio__foto {
+        min-height: calc(100svh - var(--alto-barra));
+    }
 }
 
 @media (min-width: 1024px) {
@@ -1547,11 +1564,31 @@ select:not([multiple]):not([size]) {
     }
 }
 
-/* Degradado arriba (para leer el menú) y abajo (para el texto); la cara queda limpia. */
+/*
+ * Velo: lo justo para leer el texto blanco sin apagar la foto. En celular solo
+ * arriba (el menú). De 640 a 1023 px el texto va abajo: velo en la mitad
+ * inferior. Desde 1024 px el texto va a la izquierda: velo lateral y la mitad
+ * derecha (las personas) queda con su luz.
+ */
 .portada-inicio__velo {
-    background:
-        linear-gradient(to bottom, rgb(22 19 20 / 0.6) 0%, rgb(22 19 20 / 0) 24%),
-        linear-gradient(to top, rgb(22 19 20 / 0.95) 0%, rgb(22 19 20 / 0.75) 34%, rgb(22 19 20 / 0.1) 68%);
+    background: linear-gradient(to bottom, rgb(22 19 20 / 0.45) 0%, rgb(22 19 20 / 0) 40%);
+}
+
+@media (min-width: 640px) {
+    .portada-inicio__velo {
+        background:
+            linear-gradient(to bottom, rgb(22 19 20 / 0.4) 0%, rgb(22 19 20 / 0) 18%),
+            linear-gradient(to top, rgb(22 19 20 / 0.8) 0%, rgb(22 19 20 / 0.55) 30%, rgb(22 19 20 / 0) 58%);
+    }
+}
+
+@media (min-width: 1024px) {
+    .portada-inicio__velo {
+        background:
+            linear-gradient(to bottom, rgb(22 19 20 / 0.4) 0%, rgb(22 19 20 / 0) 18%),
+            linear-gradient(to right, rgb(22 19 20 / 0.72) 0%, rgb(22 19 20 / 0.5) 32%, rgb(22 19 20 / 0) 58%),
+            linear-gradient(to top, rgb(22 19 20 / 0.3) 0%, rgb(22 19 20 / 0) 30%);
+    }
 }
 
 .portada-nombre {
