@@ -188,7 +188,10 @@ class PortadaPublicaTest extends TestCase
         $datos = substr($html, strpos($html, 'data-datos-inicio'), 3000);
 
         $this->assertStringNotContainsString('Horario</dt>', $datos);
-        $this->assertStringNotContainsString(config('dentissa.contacto.horario_texto'), $datos);
+        // En CI el texto de respaldo viene vacío (.env.example); solo se compara si existe.
+        if (filled(config('dentissa.contacto.horario_texto'))) {
+            $this->assertStringNotContainsString(config('dentissa.contacto.horario_texto'), $datos);
+        }
         $this->assertStringContainsString('Consulta disponibilidad al agendar', $html);
     }
 
@@ -293,6 +296,8 @@ class PortadaPublicaTest extends TestCase
     public function test_las_secciones_de_la_portada_no_usan_los_rasgos_genericos(): void
     {
         \App\Models\PreguntaFrecuente::create(['pregunta' => '¿Atienden niños?', 'respuesta' => 'Sí.', 'activa' => true, 'orden' => 1]);
+        // «Dónde estamos» solo sale con dirección; en CI la variable viene vacía (.env.example).
+        config(['dentissa.contacto.direccion' => 'Blvd. Montebello 228, 78421 Pozos, S.L.P.']);
 
         $html = $this->get('/')->assertOk()
             ->assertSee('Opiniones de pacientes')
