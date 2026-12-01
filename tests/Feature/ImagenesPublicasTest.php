@@ -40,8 +40,9 @@ class ImagenesPublicasTest extends TestCase
             $this->assertFileExists(public_path("images/ilustraciones/{$nombre}.svg"));
         }
 
+        // 01/12/2026 (dirección "Retrato"): la portada ya no usa ilustraciones planas.
         $html = $this->get('/')->assertOk()
-            ->assertSee('/images/ilustraciones/consultorio.svg')
+            ->assertDontSee('/images/ilustraciones/', false)
             ->assertDontSee('Boutique')
             ->assertDontSee('Uniforme')
             ->getContent();

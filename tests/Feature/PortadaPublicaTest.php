@@ -99,10 +99,12 @@ class PortadaPublicaTest extends TestCase
     /** 24/11/2026: Galería y Preguntas frecuentes del panel salen en la portada (antes no). */
     public function test_galeria_y_preguntas_del_panel_salen_en_la_portada(): void
     {
-        // Sin fotos ni preguntas: las 2 ilustraciones de fábrica y sin sección de preguntas.
+        // Sin fotos ni preguntas: 2 datos reales del consultorio (01/12/2026: antes 2
+        // ilustraciones planas) y sin sección de preguntas.
         $html = $this->get('/')->assertOk()->assertDontSee('data-preguntas', false)->getContent();
-        $this->assertSame(2, substr_count($html, 'data-foto-galeria'));
-        $this->assertStringContainsString('/images/ilustraciones/sala-espera.svg', $html);
+        $this->assertSame(0, substr_count($html, 'data-foto-galeria'));
+        $this->assertSame(2, substr_count($html, 'data-dato-consultorio'));
+        $this->assertStringNotContainsString('/images/ilustraciones/', $html);
 
         foreach (['Sala de espera', 'Sillón dental', 'Recepción'] as $i => $titulo) {
             \App\Models\Imagen::create(['titulo' => $titulo, 'descripcion' => 'Foto '.$i, 'url' => "galeria/foto{$i}.jpg", 'tipo' => \App\Enums\TipoImagen::Galeria, 'orden' => $i, 'activa' => true]);
@@ -121,7 +123,7 @@ class PortadaPublicaTest extends TestCase
             ->getContent();
         $this->assertSame(3, substr_count($html, 'data-foto-galeria'));
         $this->assertStringContainsString('storage/galeria/foto0.jpg', $html);
-        $this->assertStringNotContainsString('/images/ilustraciones/sala-espera.svg', $html);
+        $this->assertStringNotContainsString('data-dato-consultorio', $html);
         // Impar: la última ocupa todo el ancho.
         $this->assertStringContainsString('md:col-span-5', $html);
     }
@@ -222,6 +224,23 @@ class PortadaPublicaTest extends TestCase
             ->assertSee('Tu expediente, siempre a la mano:')
             ->assertDontSee('Bloqueo dinámico')
             ->assertDontSee('dentro del sistema de la clínica');
+    }
+
+    /** 01/12/2026 (dirección "Retrato"): «La doctora» sin texto de folleto, etiqueta con rayita ni palomitas verdes. */
+    public function test_la_seccion_de_la_doctora_no_usa_los_rasgos_genericos(): void
+    {
+        $html = $this->get('/')->assertOk()
+            ->assertSee('Cómo te atiende la doctora')
+            ->assertDontSee('absoluta serenidad')
+            ->assertDontSee('Nuestra Filosofía')
+            ->assertDontSee('Directora Médica')
+            ->getContent();
+
+        $desde = strpos($html, 'id="nosotros"');
+        $seccion = substr($html, $desde, strpos($html, '</section>', $desde) - $desde);
+        $this->assertStringNotContainsString('eyebrow', $seccion);
+        $this->assertStringNotContainsString('bg-sage', $seccion);
+        $this->assertSame(3, substr_count($seccion, '<li'));
     }
 
     /** 26/11/2026: el menú "Contacto" caía en el formulario de opiniones porque dos elementos se llamaban "contacto". */

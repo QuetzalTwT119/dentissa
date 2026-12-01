@@ -369,53 +369,38 @@
           </div>
         </section>
 
-        <!-- ============ La clínica ============ -->
-        <section id="nosotros" class="overflow-x-clip border-y border-line/80 bg-white">
-            <div class="mx-auto grid max-w-7xl 2xl:max-w-[88rem] items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:py-28">
+        <!-- ============ La doctora ============ -->
+        {{--
+            01/12/2026 Dirección "Retrato": fuera la ilustración plana, la etiqueta con
+            rayita, el texto de folleto ("absoluta serenidad") y las palomitas verdes.
+            Queda lo que pasa en cada consulta, numerado, y la misión y visión que la
+            doctora edita en Configuración → Datos del consultorio. Mismo acomodo que
+            Tratamientos: título en la primera tercia, contenido en las otras dos.
+        --}}
+        <section id="nosotros" aria-labelledby="titulo-nosotros" class="bg-white">
+            <div class="mx-auto max-w-7xl 2xl:max-w-[88rem] px-4 py-20 sm:px-6 lg:grid lg:grid-cols-3 lg:gap-x-4 lg:px-8 lg:py-28">
+                <div class="lg:pr-10">
+                    <h2 id="titulo-nosotros" class="text-4xl text-tinta sm:text-5xl">Cómo te atiende la doctora</h2>
+                    <p class="mt-4 max-w-md text-lg text-ink-soft">Lo que pasa en cada consulta con la Dra. Melissa López N.</p>
+                </div>
 
-                <figure class="relative mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none">
-                    <div aria-hidden="true" class="absolute -inset-3 -z-0 rotate-[-2.5deg] rounded-[2.5rem] bg-peach-100"></div>
-                    <div class="relative aspect-[4/5] overflow-hidden rounded-[2.25rem] shadow-lift">
-                        {{-- 25/11/2026: ilustración del consultorio (antes una foto del uniforme de marca). --}}
-                        <img src="{{ asset('images/ilustraciones/consultorio.svg') }}" alt="" class="h-full w-full object-cover" loading="lazy" data-ilustracion>
-                        <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-[#2b1a20]/85 via-transparent to-transparent"></div>
-                        <figcaption class="absolute inset-x-0 bottom-0 p-6 text-white">
-                            <span class="text-caption font-semibold uppercase tracking-label text-peach-200">Directora Médica</span>
-                            <span class="mt-1 block firma text-[1.75rem] leading-tight">Dra. Melissa López N.</span>
-                            <span class="mt-1.5 block text-sm text-white/80">Odontología integral y armonización</span>
-                        </figcaption>
-                    </div>
-                </figure>
-
-                <div class="lg:col-span-7">
-                    <div>
-                        <p class="eyebrow">Nuestra Filosofía</p>
-                        <h2 class="mt-4 text-title-1 text-ink">
-                            Cuidado dental personalizado en un ambiente de absoluta serenidad
-                        </h2>
-                        <p class="mt-5 max-w-2xl text-body text-ink-soft">
-                            En Dentissa rediseñamos la consulta dental para que olvides el estrés: iluminación cálida, instrumental suave y, sobre todo, una comunicación honesta y pausada en cada paso.
-                        </p>
-                    </div>
-
-                    <ul class="mt-8 divide-y divide-line/80 border-y border-line/80">
+                <div class="mt-10 lg:col-span-2 lg:mt-0">
+                    <ol class="divide-y divide-line border-y border-line" data-compromisos>
                         @foreach ($compromisos as [$fuerte, $detalle])
-                            <li class="flex items-start gap-4 py-5">
-                                <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sage-50 text-sage-600 ring-1 ring-inset ring-sage-500/20">
-                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
-                                </span>
-                                <p class="text-body text-ink-soft"><strong class="font-semibold text-ink">{{ $fuerte }}</strong> {{ $detalle }}</p>
+                            <li class="grid grid-cols-[3rem_1fr] gap-x-4 py-6 sm:grid-cols-[4rem_1fr] sm:py-7">
+                                <span class="text-2xl font-bold tabular-nums text-brand-600 sm:text-3xl" aria-hidden="true">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                                <p class="text-lg text-ink-soft"><strong class="font-semibold text-tinta">{{ $fuerte }}</strong> {{ $detalle }}</p>
                             </li>
                         @endforeach
-                    </ul>
+                    </ol>
 
                     {{-- Misión y Visión (24/11/2026): se editan en Configuración → Datos del consultorio. --}}
-                    <dl class="mt-8 grid gap-4 sm:grid-cols-2" data-mision-vision>
+                    <dl class="mt-10 grid gap-8 sm:grid-cols-2" data-mision-vision>
                         @foreach (['Misión' => $contacto['mision'] ?? '', 'Visión' => $contacto['vision'] ?? ''] as $titulo => $texto)
                             @if (filled($texto))
-                                <div class="rounded-2xl bg-cream/70 p-5">
-                                    <dt class="text-xs font-semibold uppercase tracking-label text-brand-700">{{ $titulo }}</dt>
-                                    <dd class="mt-2 text-callout text-ink-soft">{{ $texto }}</dd>
+                                <div>
+                                    <dt class="text-base font-semibold text-brand-700">{{ $titulo }}</dt>
+                                    <dd class="mt-2 text-base text-ink-soft">{{ $texto }}</dd>
                                 </div>
                             @endif
                         @endforeach
@@ -424,62 +409,67 @@
             </div>
         </section>
 
-        <!-- ============ Galería ============ -->
-        <section id="galeria" class="mx-auto max-w-7xl 2xl:max-w-[88rem] px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                <div class="max-w-2xl">
-                    <p class="eyebrow">El consultorio</p>
-                    <h2 class="mt-4 text-title-1 text-ink">
-                        Pensado para que te atiendas con calma
-                    </h2>
-                </div>
-            </div>
+        <!-- ============ El consultorio (galería) ============ -->
+        {{--
+            24/11/2026: las fotos de Contenido → Galería. Filas de 3 + 2 columnas que se
+            alternan (2 + 3) para que no se vea una cuadrícula rígida; un número impar deja
+            la última a todo el ancho.
+            01/12/2026: fotos limpias (sin velo oscuro ni etiqueta en mayúsculas) con su
+            título debajo, sobre rosa muy claro. Sin fotos ya no salen ilustraciones planas:
+            dos datos reales del sistema (cuántos pacientes a la vez y el recordatorio).
+        --}}
+        @php
+            $unoALaVez = ($pacientesALaVez ?? 1) === 1;
+            $fotosGaleria = ($galeria ?? collect())->values()->map(fn ($foto, $i) => [
+                asset('storage/'.$foto->url),
+                $foto->titulo ?: 'Consultorio Dentissa',
+                (string) $foto->descripcion,
+                in_array($i % 4, [0, 3], true) ? 'md:col-span-3' : 'md:col-span-2',
+            ]);
+            if ($fotosGaleria->count() % 2 === 1 && $fotosGaleria->count() > 1) {
+                $ultima = $fotosGaleria->pop();
+                $ultima[3] = 'md:col-span-5';
+                $fotosGaleria->push($ultima);
+            }
+            $datosConsultorio = [
+                [$unoALaVez ? 'Un paciente a la vez' : 'Citas con hora exacta',
+                    $unoALaVez
+                        ? 'La doctora te atiende en persona y no junta citas: tu horario es solo tuyo.'
+                        : 'Cada cita tiene su hora y su duración, para que no esperes de más.'],
+                ['Te avisamos un día antes',
+                    'El día hábil anterior a tu cita te llega un mensaje para confirmar o reagendar con un toque.'],
+            ];
+        @endphp
+        <section id="galeria" aria-labelledby="titulo-galeria" class="bg-brand-50">
+            <div class="mx-auto max-w-7xl 2xl:max-w-[88rem] px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+                <h2 id="titulo-galeria" class="text-4xl text-tinta sm:text-5xl">El consultorio</h2>
 
-            <div class="mt-12 grid grid-cols-1 gap-5 md:grid-cols-5">
-                @php
-                    // 24/11/2026: las fotos de Contenido → Galería (antes se cargaban y no se
-                    // mostraban). Filas de 3 + 2 columnas que se alternan (2 + 3) para que no
-                    // se vea una cuadrícula rígida.
-                    // 25/11/2026: sin fotos activas ya no salen tazas ni logos ("boutique": el
-                    // consultorio no vende productos), sino dos ilustraciones con lo que de
-                    // verdad hace el sistema: cuántos pacientes a la vez y el recordatorio.
-                    $unoALaVez = ($pacientesALaVez ?? 1) === 1;
-                    $fotosGaleria = ($galeria ?? collect())->isNotEmpty()
-                        ? $galeria->values()->map(fn ($foto, $i) => [
-                            asset('storage/'.$foto->url), $foto->titulo ?: 'Consultorio Dentissa', 'Nuestro consultorio',
-                            $foto->titulo ?: 'Consultorio Dentissa', (string) $foto->descripcion,
-                            in_array($i % 4, [0, 3], true) ? 'md:col-span-3' : 'md:col-span-2',
-                        ])
-                        : collect([
-                            [asset('images/ilustraciones/sala-espera.svg'), '', 'Sin esperas largas',
-                                $unoALaVez ? 'Un paciente a la vez' : 'Citas con hora exacta',
-                                $unoALaVez
-                                    ? 'La doctora te atiende en persona y no junta citas: tu horario es solo tuyo.'
-                                    : 'Cada cita tiene su hora y su duración, para que no esperes de más.',
-                                'md:col-span-3'],
-                            [asset('images/ilustraciones/recordatorio.svg'), '', 'Recordatorio por WhatsApp',
-                                'Te avisamos un día antes',
-                                'El día hábil anterior a tu cita te llega un mensaje para confirmar o reagendar con un toque.',
-                                'md:col-span-2'],
-                        ]);
-                    // Un número impar deja la última sola: que ocupe todo el ancho.
-                    if ($fotosGaleria->count() % 2 === 1 && $fotosGaleria->count() > 1) {
-                        $ultima = $fotosGaleria->pop();
-                        $ultima[5] = 'md:col-span-5';
-                        $fotosGaleria->push($ultima);
-                    }
-                @endphp
-                @foreach ($fotosGaleria as [$imagen, $alt, $etiqueta, $titulo, $texto, $columnas])
-                    <figure class="group relative min-h-[300px] overflow-hidden rounded-[2rem] bg-shell shadow-soft sm:min-h-[380px] {{ $columnas }}" data-foto-galeria>
-                        <img src="{{ $imagen }}" alt="{{ $alt }}" class="absolute inset-0 h-full w-full object-cover" loading="lazy">
-                        <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-[#2b1a20]/85 via-[#2b1a20]/20 to-transparent"></div>
-                        <figcaption class="absolute inset-x-0 bottom-0 p-6 text-white sm:p-7">
-                            <span class="text-caption font-semibold uppercase tracking-label text-peach-200">{{ $etiqueta }}</span>
-                            <span class="mt-1.5 block font-serif text-title-3">{{ $titulo }}</span>
-                            <span class="mt-1.5 block max-w-md text-callout text-white/80">{{ $texto }}</span>
-                        </figcaption>
-                    </figure>
-                @endforeach
+                @if ($fotosGaleria->isNotEmpty())
+                    <div class="mt-10 grid grid-cols-1 gap-x-5 gap-y-8 md:grid-cols-5">
+                        @foreach ($fotosGaleria as [$imagen, $titulo, $texto, $columnas])
+                            <figure class="min-w-0 {{ $columnas }}" data-foto-galeria>
+                                <div class="h-56 overflow-hidden rounded-2xl bg-shell sm:h-72 lg:h-80">
+                                    <img src="{{ $imagen }}" alt="{{ $titulo }}" class="h-full w-full object-cover" loading="lazy" decoding="async">
+                                </div>
+                                <figcaption class="mt-3">
+                                    <span class="block text-lg font-semibold text-tinta [overflow-wrap:anywhere]">{{ $titulo }}</span>
+                                    @if (filled($texto))
+                                        <span class="mt-1 block max-w-xl text-base text-ink-soft">{{ $texto }}</span>
+                                    @endif
+                                </figcaption>
+                            </figure>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="mt-10 grid gap-5 md:grid-cols-2">
+                        @foreach ($datosConsultorio as [$titulo, $texto])
+                            <div class="rounded-2xl border border-line bg-white p-6 sm:p-8" data-dato-consultorio>
+                                <h3 class="text-2xl text-tinta sm:text-3xl">{{ $titulo }}</h3>
+                                <p class="mt-3 max-w-md text-lg text-ink-soft">{{ $texto }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             </div>
         </section>
 
