@@ -10,6 +10,7 @@ use App\Models\PreguntaFrecuente;
 use App\Models\Servicio;
 use App\Models\Tratamiento;
 use App\Models\User;
+use App\Services\AsistenteAgendaService;
 use App\Services\DisponibilidadService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -290,7 +291,7 @@ class AsistenteAgendaTest extends TestCase
         ])->assertOk()->json('respuesta');
 
         $this->assertStringContainsString('Nuestro horario de atención: Lunes a viernes de 8:00 a 18:00 hrs.', $respuesta);
-        $this->assertStringNotContainsString('¿Qué tipo de atención necesitas?', $respuesta);
+        $this->assertStringNotContainsString(AsistenteAgendaService::INICIO_BUSQUEDA, $respuesta);
 
         // No quedó un flujo de reserva abierto: el siguiente mensaje no se toma como servicio.
         $siguiente = $this->postJson(route('asistente-paciente.responder'), [
@@ -319,7 +320,41 @@ class AsistenteAgendaTest extends TestCase
             'conversacion_id' => '00000000-0000-4000-8000-000000000006',
         ])
             ->assertOk()
-            ->assertJsonPath('respuesta', fn (string $respuesta) => str_contains($respuesta, '¿Qué tipo de atención necesitas?'));
+            ->assertJsonPath('respuesta', fn (string $respuesta) => str_contains($respuesta, AsistenteAgendaService::INICIO_BUSQUEDA));
+    }
+
+    /**
+     * 01/12/2026: a «¿tiene horario disponible?» respondía «Claro. ¿Qué tipo de atención
+     * necesitas?». Ahora contesta que sí, explica para qué pide el dato y sugiere
+     * la especialidad general a quien no sabe cuál elegir.
+     */
+    public function test_al_pedir_horario_responde_que_si_explica_y_sugiere_la_especialidad_general(): void
+    {
+        Servicio::create(['nombre' => 'Ortodoncia', 'activo' => true, 'orden' => 1]);
+        Servicio::create(['nombre' => 'Odontología General', 'activo' => true, 'orden' => 2]);
+
+        $respuesta = $this->postJson(route('asistente-paciente.responder'), [
+            'consulta' => 'tiene horario disponible?',
+            'conversacion_id' => '00000000-0000-4000-8000-000000000120',
+        ])->assertOk()->json('respuesta');
+
+        $this->assertStringStartsWith('Sí, te ayudo a encontrar un horario libre. Para mostrarte los horarios, primero dime qué necesitas.', $respuesta);
+        $this->assertStringContainsString("Si no sabes cuál, elige Odontología General. Escríbelo tal como aparece:\n\n", $respuesta);
+        $this->assertStringContainsString("• Ortodoncia\n• Odontología General", $respuesta);
+        $this->assertStringNotContainsString('Claro. ¿Qué tipo de atención necesitas?', $respuesta);
+    }
+
+    public function test_sin_especialidad_general_no_sugiere_ninguna(): void
+    {
+        Servicio::create(['nombre' => 'Ortodoncia', 'activo' => true]);
+
+        $respuesta = $this->postJson(route('asistente-paciente.responder'), [
+            'consulta' => 'quiero una cita',
+            'conversacion_id' => '00000000-0000-4000-8000-000000000121',
+        ])->assertOk()->json('respuesta');
+
+        $this->assertStringStartsWith(AsistenteAgendaService::INICIO_BUSQUEDA, $respuesta);
+        $this->assertStringNotContainsString('Si no sabes cuál', $respuesta);
     }
 
     public function test_una_pregunta_frecuente_aprobada_sobre_el_horario_tiene_prioridad(): void

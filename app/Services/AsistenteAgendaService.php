@@ -15,6 +15,9 @@ class AsistenteAgendaService
     /** Se agrega a cada paso del flujo para que la persona sepa cómo salir. */
     private const AYUDA_SALIR = "\n\nSi quieres salir, escribe \"cancelar\".";
 
+    /** Primera frase al empezar una búsqueda de horarios (las pruebas la usan como marca). */
+    public const INICIO_BUSQUEDA = 'Sí, te ayudo a encontrar un horario libre.';
+
     public function __construct(private readonly DisponibilidadService $disponibilidad) {}
 
     public function tieneConsultaEnCurso(int|string $conversacion): bool
@@ -65,7 +68,15 @@ class AsistenteAgendaService
     {
         Cache::put($this->clave($conversacion), ['paso' => 'servicio'], now()->addMinutes(15));
 
-        return "Claro. ¿Qué tipo de atención necesitas?\n\n".$this->listaServicios().self::AYUDA_SALIR;
+        // 01/12/2026: antes decía «Claro. ¿Qué tipo de atención necesitas?»: no contestaba
+        // lo que preguntó el paciente, no explicaba para qué pide el dato y quien no sabe
+        // de especialidades no tenía por dónde empezar.
+        $general = Servicio::where('activo', true)->orderBy('orden')->get()
+            ->first(fn (Servicio $servicio) => Str::contains($this->normalizar($servicio->nombre), 'general'));
+        $ayuda = $general ? " Si no sabes cuál, elige {$general->nombre}." : '';
+
+        return self::INICIO_BUSQUEDA.' Para mostrarte los horarios, primero dime qué necesitas.'
+            .$ayuda." Escríbelo tal como aparece:\n\n".$this->listaServicios().self::AYUDA_SALIR;
     }
 
     private function elegirServicio(int|string $conversacion, string $texto): string

@@ -52,7 +52,7 @@ class MapaPreguntasAsistenteTest extends TestCase
             $respuesta = $this->preguntar($consulta, fake()->uuid())->json('respuesta');
 
             $this->assertStringStartsWith('Nuestro horario de atención:', $respuesta);
-            $this->assertStringNotContainsString('¿Qué tipo de atención necesitas?', $respuesta);
+            $this->assertStringNotContainsString(AsistenteAgendaService::INICIO_BUSQUEDA, $respuesta);
         }
 
         // "Horarios libres para mañana" sí sigue siendo búsqueda.
