@@ -15,25 +15,25 @@
     $fichaUrl = urlencode("{$nombreMaps}, {$direccion}");
 @endphp
 @if ($direccion !== '')
+    {{-- 01/12/2026 (dirección "Retrato"): el título dice qué hay aquí; botones planos y sin sombra. --}}
     <section id="ubicacion" aria-labelledby="titulo-ubicacion" class="mx-auto max-w-7xl 2xl:max-w-[88rem] px-4 pt-20 sm:px-6 lg:px-8 lg:pt-28" data-ubicacion>
         <div class="max-w-2xl">
-            <p class="eyebrow">Ubicación</p>
-            <h2 id="titulo-ubicacion" class="mt-4 text-title-1 text-ink">Visítanos en el consultorio</h2>
+            <h2 id="titulo-ubicacion" class="text-4xl text-tinta sm:text-5xl">Dónde estamos</h2>
         </div>
-        <div class="mt-10 grid overflow-hidden rounded-[2rem] border border-line bg-white shadow-soft lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div class="mt-10 grid overflow-hidden rounded-2xl border border-line bg-white lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
             <div class="flex flex-col justify-center gap-5 p-6 sm:p-10">
-                <address class="flex items-start gap-3 not-italic text-body text-ink-soft">
+                <address class="flex items-start gap-3 not-italic text-lg text-tinta">
                     <svg class="mt-0.5 h-5 w-5 shrink-0 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17.657 16.657 13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                     <span data-direccion>{{ $direccion }}</span>
                 </address>
                 <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                     <a href="https://www.google.com/maps/dir/?api=1&amp;destination={{ $direccionUrl }}" target="_blank" rel="noopener noreferrer"
-                       class="btn-brand min-h-11 justify-center px-6" data-como-llegar>
+                       class="p-boton" data-como-llegar>
                         Cómo llegar
                         <span class="sr-only">(se abre en Google Maps)</span>
                     </a>
                     <a href="https://wa.me/{{ preg_replace('/\D/', '', $contacto['whatsapp']) }}" target="_blank" rel="noopener noreferrer"
-                       class="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-white px-6 text-sm font-semibold text-ink transition-colors hover:border-peach-300 hover:text-brand-700">
+                       class="p-boton p-boton--borde text-tinta">
                         Escribir por WhatsApp
                     </a>
                 </div>

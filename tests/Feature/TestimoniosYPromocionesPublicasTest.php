@@ -135,7 +135,8 @@ class TestimoniosYPromocionesPublicasTest extends TestCase
             ->assertSee('Quedan 10 lugares')
             ->assertDontSee('Oferta vencida')
             // 21/11/2026: la sección se llama "Ofertas" (antes "Beneficios vigentes").
-            ->assertSee('id="titulo-promociones" class="mt-4 text-title-1 text-ink">Ofertas</h2>', false)
+            // 01/12/2026: el título sigue siendo «Ofertas» (clases de la dirección "Retrato").
+            ->assertSeeInOrder(['id="titulo-promociones"', '>Ofertas</h2>'], false)
             ->assertDontSee('Beneficios vigentes');
     }
 

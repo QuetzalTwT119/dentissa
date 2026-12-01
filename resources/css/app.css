@@ -1660,3 +1660,16 @@ select:not([multiple]):not([size]) {
         transform: none;
     }
 }
+
+/*
+ * Ritmo de color de la portada (01/12/2026): las secciones alternan blanco y rosa
+ * muy claro, pero varias solo aparecen si hay contenido (promociones, casos,
+ * preguntas). Cuando dos seguidas quedan del mismo color, una línea fina las separa.
+ */
+.portada main > section:not(.bg-brand-50):not(#inicio):not(#agendar) + section:not(.bg-brand-50):not(#agendar) {
+    border-top: 1px solid rgb(var(--c-line));
+}
+
+.portada main > section.bg-brand-50 + section.bg-brand-50 {
+    border-top: 1px solid #fbe1e8;
+}

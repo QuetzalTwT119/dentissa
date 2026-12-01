@@ -33,7 +33,7 @@
             <div class="flex items-center gap-4">
                 {{-- 24/11/2026: dudas de la oferta por WhatsApp, con el nombre ya escrito. --}}
                 <a href="https://wa.me/{{ preg_replace('/\D/', '', $contacto['whatsapp']) }}?text={{ rawurlencode('Hola, quisiera información sobre la oferta «'.$oferta->titulo.'».') }}" target="_blank" rel="noopener noreferrer"
-                   class="inline-flex min-h-11 items-center text-sm font-semibold text-sage-700 hover:text-sage-800" aria-label="Pedir información por WhatsApp: {{ $oferta->titulo }}" data-oferta-whatsapp>Pedir info</a>
+                   class="inline-flex min-h-11 items-center text-sm font-semibold text-ink underline decoration-ink/25 underline-offset-4 hover:decoration-current" aria-label="Pedir información por WhatsApp: {{ $oferta->titulo }}" data-oferta-whatsapp>Pedir info</a>
                 <a href="{{ route('citas.publica.create', array_filter(['tratamiento' => $oferta->id_tratamiento, 'oferta' => $oferta->id_tratamiento ? $oferta->id : null])) }}" class="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-800" aria-label="Agendar cita: {{ $oferta->titulo }}">
                     Agendar <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/></svg>
                 </a>

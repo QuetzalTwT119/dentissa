@@ -227,6 +227,32 @@ class PortadaPublicaTest extends TestCase
     }
 
     /** 01/12/2026 (dirección "Retrato"): «La doctora» sin texto de folleto, etiqueta con rayita ni palomitas verdes. */
+    /**
+     * 01/12/2026 (dirección "Retrato"): ninguna sección, de la primera pantalla a
+     * Ubicación, lleva la etiqueta con rayita, títulos de folleto ni verde salvia.
+     */
+    public function test_las_secciones_de_la_portada_no_usan_los_rasgos_genericos(): void
+    {
+        \App\Models\PreguntaFrecuente::create(['pregunta' => '¿Atienden niños?', 'respuesta' => 'Sí.', 'activa' => true, 'orden' => 1]);
+
+        $html = $this->get('/')->assertOk()
+            ->assertSee('Opiniones de pacientes')
+            ->assertSee('Tu primera visita')
+            ->assertSee('Preguntas frecuentes')
+            ->assertSee('Dónde estamos')
+            ->assertDontSee('Sonrisas que hablan por nosotros')
+            ->assertDontSee('Resolvemos tus dudas')
+            ->assertDontSee('Un proceso claro desde el primer clic')
+            ->assertDontSee('Visítanos en el consultorio')
+            ->getContent();
+
+        $desde = strpos($html, '<main>');
+        $contenido = substr($html, $desde, strpos($html, 'id="agendar"') - $desde);
+        $this->assertStringNotContainsString('class="eyebrow', $contenido);
+        $this->assertStringNotContainsString('bg-sage', $contenido);
+        $this->assertStringNotContainsString(' italic ', $contenido);
+    }
+
     public function test_la_seccion_de_la_doctora_no_usa_los_rasgos_genericos(): void
     {
         $html = $this->get('/')->assertOk()
