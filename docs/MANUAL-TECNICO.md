@@ -859,7 +859,11 @@ Activación local:
 3. `docker compose exec ollama ollama pull granite3.3:2b`.
 4. Verificar con `docker compose exec ollama ollama list`.
 
-`DENTISSA_OLLAMA_TIMEOUT` (60 s por defecto) cubre la carga en frío del modelo. En Railway,
+`DENTISSA_OLLAMA_TIMEOUT` (12 s por defecto; el servicio lo limita a un rango de 1–20 s) evita
+que cada pregunta deje ocupado un proceso PHP durante mucho tiempo; si el modelo no responde a
+tiempo, contesta el bot. `DENTISSA_OLLAMA_KEEP_ALIVE` (`30m`) se envía como `keep_alive` para
+que Ollama mantenga el modelo en memoria y no repita la carga en frío. Antes del 01/12/2026 el
+tiempo de espera era de 60 s. En Railway,
 Ollama se ejecuta como servicio privado con volumen en `/root/.ollama` y sin dominio
 público; el modo *serverless* puede retrasar la primera respuesta.
 

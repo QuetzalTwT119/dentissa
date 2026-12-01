@@ -81,7 +81,13 @@ return [
         'habilitada' => (bool) env('DENTISSA_ASISTENTE_IA_HABILITADA', false),
         'ollama_url' => env('DENTISSA_OLLAMA_BASE_URL', 'http://ollama:11434'),
         'ollama_modelo' => env('DENTISSA_OLLAMA_MODELO', 'granite3.3:2b'),
-        'timeout_segundos' => (int) env('DENTISSA_OLLAMA_TIMEOUT', 60),
+        // 01/12/2026: antes 60 s. Cada pregunta deja ocupado un proceso del servidor
+        // mientras espera; con 12 s (y tope de 20 en el servicio) unas pocas personas ya
+        // no pueden dejar lento todo el sitio. Si el modelo tarda más, responde el bot.
+        'timeout_segundos' => (int) env('DENTISSA_OLLAMA_TIMEOUT', 12),
+        // Mantiene el modelo en memoria entre preguntas para no pagar la carga en frío
+        // (la razón por la que antes se esperaban 60 s).
+        'mantener_cargado' => env('DENTISSA_OLLAMA_KEEP_ALIVE', '30m'),
         'max_fuentes' => (int) env('DENTISSA_ASISTENTE_IA_MAX_FUENTES', 30),
     ],
 

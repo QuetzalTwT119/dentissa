@@ -63,6 +63,58 @@ class AsistenteIaLocalTest extends TestCase
             && str_contains($request['messages'][1]['content'], 'Avenida Ejemplo 123'));
     }
 
+    /**
+     * 01/12/2026: la espera por la IA no puede pasar de 20 s aunque el .env pida
+     * más, y el modelo se pide «mantener cargado» para no sufrir la carga en frío.
+     */
+    public function test_espera_poco_a_la_ia_y_le_pide_mantener_el_modelo_cargado(): void
+    {
+        $servicio = app(AsistenteIaLocalService::class);
+
+        config(['dentissa.asistente_ia.timeout_segundos' => 60]);
+        $this->assertSame(20, $servicio->segundosDeEspera());
+        config(['dentissa.asistente_ia.timeout_segundos' => 0]);
+        $this->assertSame(1, $servicio->segundosDeEspera());
+        config(['dentissa.asistente_ia.timeout_segundos' => 12]);
+        $this->assertSame(12, $servicio->segundosDeEspera());
+
+        $fuente = PreguntaFrecuente::create([
+            'pregunta' => '¿Cuál es la dirección del consultorio?',
+            'respuesta' => 'El consultorio está en Avenida Ejemplo 123.',
+            'activa' => true,
+        ]);
+        config([
+            'dentissa.asistente_ia.habilitada' => true,
+            'dentissa.asistente_ia.ollama_url' => 'http://ollama:11434',
+            'dentissa.asistente_ia.mantener_cargado' => '30m',
+        ]);
+        Http::fake([
+            'ollama:11434/api/chat' => Http::response([
+                'message' => ['content' => json_encode(['fuente_id' => 'faq:'.$fuente->id])],
+            ]),
+        ]);
+
+        $servicio->responder('¿Dónde queda el consultorio?');
+
+        Http::assertSent(fn (Request $request) => $request['keep_alive'] === '30m');
+    }
+
+    public function test_usa_fallback_si_la_ia_tarda_demasiado(): void
+    {
+        PreguntaFrecuente::create([
+            'pregunta' => '¿Cuál es la dirección del consultorio?',
+            'respuesta' => 'El consultorio está en Avenida Ejemplo 123.',
+            'activa' => true,
+        ]);
+        config([
+            'dentissa.asistente_ia.habilitada' => true,
+            'dentissa.asistente_ia.ollama_url' => 'http://ollama:11434',
+        ]);
+        Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('Tiempo de espera agotado'));
+
+        $this->assertNull(app(AsistenteIaLocalService::class)->responder('¿Dónde queda el consultorio?'));
+    }
+
     public function test_descarta_una_fuente_ia_que_no_existe(): void
     {
         PreguntaFrecuente::create([

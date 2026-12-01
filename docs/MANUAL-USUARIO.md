@@ -437,6 +437,8 @@ un carrusel de tarjetas con fotografía:
 - Un solo botón flotante, **¿Necesitas ayuda?**, en la esquina inferior derecha. Al tocarlo
   muestra **Escribir por WhatsApp**, **Llamar** y **Preguntar al asistente**. En el celular se
   oculta al bajar por la página y vuelve a aparecer al subir.
+- Si la página estuvo abierta mucho tiempo, el asistente pide recargarla y muestra el botón
+  **Recargar página**. Si se envían más de 30 mensajes en un minuto, pide esperar un minuto.
 
 ### 5.6 Navegación del portal
 

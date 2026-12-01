@@ -89,6 +89,17 @@
                         },
                         body: JSON.stringify({ consulta: texto, conversacion_id: this.conversacionId }),
                     });
+                    // 01/12/2026: antes cualquier error decía solo «No fue posible responder».
+                    // 419 = la página llevaba horas abierta y venció la sesión; 429 = demasiados
+                    // mensajes en un minuto. Cada caso dice qué hacer.
+                    if (respuesta.status === 419) {
+                        this.mensajes.push({ autor: 'bot', texto: 'Esta página estuvo abierta mucho tiempo y la conversación se pausó. Recarga la página para seguir escribiendo.', accion: { url: window.location.href.split('#')[0], etiqueta: 'Recargar página' } });
+                        return;
+                    }
+                    if (respuesta.status === 429) {
+                        this.mensajes.push({ autor: 'bot', texto: 'Enviaste muchos mensajes seguidos. Espera un minuto y vuelve a intentarlo.' });
+                        return;
+                    }
                     const datos = await respuesta.json();
                     this.mensajes.push({ autor: 'bot', texto: datos.respuesta ?? 'No fue posible responder en este momento.', accion: datos.accion ?? null });
                 } catch (error) {

@@ -86,10 +86,11 @@ class AsistenteIaLocalService
 
         try {
             $respuesta = Http::acceptJson()
-                ->timeout(max(1, (int) config('dentissa.asistente_ia.timeout_segundos', 25)))
+                ->timeout($this->segundosDeEspera())
                 ->post(rtrim(config('dentissa.asistente_ia.ollama_url'), '/').'/api/chat', [
                     'model' => config('dentissa.asistente_ia.ollama_modelo'),
                     'stream' => false,
+                    'keep_alive' => (string) config('dentissa.asistente_ia.mantener_cargado', '30m'),
                     'format' => 'json',
                     'options' => [
                         'temperature' => 0,
@@ -148,6 +149,16 @@ class AsistenteIaLocalService
 
             return null;
         }
+    }
+
+    /**
+     * Entre 1 y 20 segundos aunque el .env pida más: una espera larga deja ocupado
+     * un proceso del servidor por pregunta y unas pocas personas bastan para
+     * volver lento todo el sitio. Si la IA no alcanza, contesta el bot.
+     */
+    public function segundosDeEspera(): int
+    {
+        return min(20, max(1, (int) config('dentissa.asistente_ia.timeout_segundos', 12)));
     }
 
     private function solicitaConsejoClinico(string $consulta): bool
